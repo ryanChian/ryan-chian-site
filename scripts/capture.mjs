@@ -4,10 +4,10 @@ import { mkdir } from "node:fs/promises";
 
 const base = process.argv[2] ?? "http://localhost:3100";
 const out = ".impeccable/review";
-const SETTLE_MS = 3800;
+const SETTLE_MS = Number(process.env.SETTLE_MS ?? 7000);
 
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const shots = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "laptop", width: 1280, height: 800 },

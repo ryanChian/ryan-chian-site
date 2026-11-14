@@ -14,7 +14,8 @@ test.describe("hero", () => {
       if (m.type() === "error") errors.push(m.text());
     });
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await expect(page.locator("html")).toHaveAttribute("data-motion", /on|off/);
+    await expect(page.locator(".hero-canvas canvas")).toBeAttached({ timeout: 15_000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
@@ -34,17 +35,19 @@ test.describe("hero", () => {
     // data-motion is set by an effect, so it also signals the page has hydrated
     await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
     const toggle = page.getByRole("button", { name: "Pause motion" });
-    await toggle.click();
+    // keyboard activation: also proves the control works without a mouse
+    await toggle.focus();
+    await page.keyboard.press("Space");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await toggle.click();
+    await page.keyboard.press("Space");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
   });
 
   test("custom cursor appears only for mouse users", async ({ page, isMobile }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await expect(page.locator("html")).toHaveAttribute("data-motion", /on|off/);
     await page.mouse.move(400, 300);
     const html = page.locator("html");
     if (isMobile) await expect(html).not.toHaveClass(/has-custom-cursor/);

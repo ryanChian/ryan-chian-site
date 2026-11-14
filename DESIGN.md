@@ -2,7 +2,9 @@
 
 World: **Fog Hour.** San Francisco as weather and light, with glossy vinyl toys floating in it.
 
-The site is one full-screen scene per section. Each scene is a lit space: a deep atmospheric gradient, fog in several depths, one silhouette of the city's shape (a bridge tower, a hill line, a skyline), and glossy objects that catch light. The mascot is the hero object in every scene. All of it is 2D (SVG, CSS, canvas), rendered so it reads as fake 3D.
+The site is one full-screen scene per section. Each scene is a lit space: a deep atmospheric gradient, fog in several depths, one silhouette of the city's shape (a bridge tower, a hill line, a skyline), and glossy objects that catch light. The mascot is the hero object in every scene.
+
+**Rendering (since 2026-11-14): real 3D** with React Three Fiber, drei and postprocessing. The hero is a WebGL scene: gradient sky dome, purple fog, bridge towers and cables in silhouette, a row of blooming city lights on the waterline, a reflective floor with contact shadows, glossy clearcoat letters ("ryan chian", pink-white with slight iridescence) standing behind the chibi character, and refractive glass bubbles. Lighting is a coral key low behind the subject, a purple rim from the left and a soft front fill, plus an environment generated locally from light panels (no HDR download). Bloom affects only real light sources (threshold 1.1). Text (subtitle, logo, scroll cue, the name heading for screen readers) stays HTML. Phones: no transmission, no reflector, DPR capped at 1.5, four bubbles, and the name stacks above the character's head. The 2D material recipes below described the earlier build and remain the colour and mood reference.
 
 The reference for feel and finish is the Kora template (two screenshots in the project root). We match its finish: lit materials, one huge hero object, objects cropped by the frame, a strict palette per scene, tiny quiet interface. We do not copy its layout, letter treatment, mascot, grid floor, or assets.
 
