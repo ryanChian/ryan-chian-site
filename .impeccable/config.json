@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "app/globals.css"
+        ],
+        "createdAt": "2026-11-14T21:18:29.018Z",
+        "reason": "user brief: glossy fake-3D puffy letters; the gradient is the vinyl material fill under the specular lighting filter, not decorative text color"
+      }
+    ]
+  }
+}
