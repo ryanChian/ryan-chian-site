@@ -6,6 +6,9 @@ import { nextBlinkDelay } from "@/lib/blink";
 
 const DOUBLE_BLINK_CHANCE = 0.2;
 const BLINK = { duration: 0.17, times: [0, 0.4, 0.6, 1], ease: "easeInOut" as const };
+/** Eyes open. Applied declaratively when blinking is off, so cleanup never has to call controls.set(). */
+const LID_OPEN = { scaleY: 0 } as const;
+const LASH_HIDDEN = { opacity: 0 } as const;
 
 /**
  * Eyelids drawn in the character art's own coordinates (1199 x 1312), clipped to each eye so they never
@@ -35,8 +38,6 @@ export function Eyelids({ isEnabled }: Readonly<{ isEnabled: boolean }>) {
       window.clearTimeout(timer);
       lid.stop();
       lash.stop();
-      lid.set({ scaleY: 0 });
-      lash.set({ opacity: 0 });
     };
   }, [isEnabled, lid, lash]);
 
@@ -56,12 +57,12 @@ export function Eyelids({ isEnabled }: Readonly<{ isEnabled: boolean }>) {
         </clipPath>
       </defs>
       <g clipPath={`url(#${id}-l)`}>
-        <motion.rect x="400" y="522" width="140" height="95" fill={`url(#${id}-skin)`} initial={{ scaleY: 0 }} animate={lid} style={{ originY: 0, transformBox: "fill-box" }} />
+        <motion.rect x="400" y="522" width="140" height="95" fill={`url(#${id}-skin)`} initial={{ scaleY: 0 }} animate={isEnabled ? lid : LID_OPEN} style={{ originY: 0, transformBox: "fill-box" }} />
       </g>
       <g clipPath={`url(#${id}-r)`}>
-        <motion.rect x="640" y="504" width="145" height="100" fill={`url(#${id}-skin)`} initial={{ scaleY: 0 }} animate={lid} style={{ originY: 0, transformBox: "fill-box" }} />
+        <motion.rect x="640" y="504" width="145" height="100" fill={`url(#${id}-skin)`} initial={{ scaleY: 0 }} animate={isEnabled ? lid : LID_OPEN} style={{ originY: 0, transformBox: "fill-box" }} />
       </g>
-      <motion.g initial={{ opacity: 0 }} animate={lash} fill="none" stroke="#2B1D1F" strokeWidth="7" strokeLinecap="round">
+      <motion.g initial={{ opacity: 0 }} animate={isEnabled ? lash : LASH_HIDDEN} fill="none" stroke="#2B1D1F" strokeWidth="7" strokeLinecap="round">
         <path d="M418 582 Q470 608 528 590" />
         <path d="M666 584 Q712 602 764 580" />
       </motion.g>
