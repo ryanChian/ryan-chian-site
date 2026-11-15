@@ -29,3 +29,10 @@ export function magnetPull(pointer: Point, center: Point, strength: number): Poi
   if (strength < 0 || strength > 1) throw new RangeError("magnetPull: strength must be between 0 and 1");
   return { x: (pointer.x - center.x) * strength, y: (pointer.y - center.y) * strength };
 }
+
+/** Degrees to lean toward the pointer: proportional to horizontal distance, capped at maxDeg. */
+export function leanAngle(pointerX: number, centerX: number, range: number, maxDeg: number): number {
+  if (!(range > 0)) throw new RangeError("leanAngle: range must be positive");
+  const t = Math.max(-1, Math.min(1, (pointerX - centerX) / range));
+  return t * maxDeg;
+}

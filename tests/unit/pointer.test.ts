@@ -50,3 +50,21 @@ describe("magnetPull", () => {
     expect(() => magnetPull({ x: 1, y: 1 }, { x: 0, y: 0 }, 1.5)).toThrow(/strength/);
   });
 });
+
+import { leanAngle } from "@/lib/pointer";
+
+describe("leanAngle", () => {
+  test("is zero when the pointer is level with the center", () => {
+    expect(leanAngle(500, 500, 1000, 6)).toBe(0);
+  });
+  test("leans right for a pointer on the right, capped at max", () => {
+    expect(leanAngle(5000, 500, 1000, 6)).toBe(6);
+    expect(leanAngle(750, 500, 1000, 6)).toBeGreaterThan(0);
+  });
+  test("leans left for a pointer on the left", () => {
+    expect(leanAngle(0, 500, 1000, 6)).toBeLessThan(0);
+  });
+  test("rejects a non-positive range", () => {
+    expect(() => leanAngle(0, 0, 0, 6)).toThrow(RangeError);
+  });
+});

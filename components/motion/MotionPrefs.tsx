@@ -44,7 +44,8 @@ export function MotionPrefsProvider({ children }: Readonly<{ children: React.Rea
 
   return (
     <MotionPrefsContext.Provider value={value}>
-      <MotionConfig reducedMotion={isMotionOn ? "never" : "always"}>{children}</MotionConfig>
+      {/* "user" lets framer read the system setting itself on first paint, before our effect syncs. */}
+      <MotionConfig reducedMotion={isPaused ? "always" : "user"}>{children}</MotionConfig>
     </MotionPrefsContext.Provider>
   );
 }

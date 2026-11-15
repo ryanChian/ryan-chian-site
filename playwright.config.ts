@@ -5,12 +5,10 @@ const PORT = 3100;
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 30_000,
-  // the hero runs continuous filters and springs; too many parallel browsers starve each other
+  // the hero runs continuous animation; too many parallel browsers starve each other
   workers: 2,
   use: {
     baseURL: `http://localhost:${PORT}`,
-    // headless Chrome has no GPU: use the SwiftShader software renderer so WebGL is always available
-    launchOptions: { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] },
   },
   webServer: {
     command: `npx next start -p ${PORT}`,
