@@ -9,7 +9,12 @@ import { Foreground } from "./Foreground";
 import { Hotspots } from "./Hotspots";
 import { Motes } from "./Motes";
 import { Sky } from "./Sky";
+import { buildStars } from "@/lib/stars";
 import { Skyline } from "./Skyline";
+import { Stars } from "./Stars";
+
+/** Stars over the night painting's sky in the window, clear of the city and kept inside the window frame. */
+const WINDOW_STARS = buildStars(27, 64, { x: [9, 97], y: [3, 40] });
 
 /** Max pointer shift in px. The city moves more than the balcony, which reads as depth. */
 const FAR_DEPTH = 16;
@@ -42,6 +47,7 @@ export function Scene() {
         <motion.div className="stage-layer stage-far" style={{ x: far.x, y: far.y }} aria-hidden="true">
           <div className="water-fill" />
           <Skyline />
+          <Stars stars={WINDOW_STARS} className="stars--window" />
         </motion.div>
         <motion.div className="stage-layer stage-near" style={{ x: near.x, y: near.y }}>
           <div className="stage-art" aria-hidden="true">

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
-import { TIME_STORAGE_KEY, parseTimeMode, resolveTime, timeForHour, type TimeId, type TimeMode } from "@/lib/time-of-day";
+import { DEFAULT_TIME_MODE, TIME_STORAGE_KEY, parseTimeMode, resolveTime, timeForHour, type TimeId, type TimeMode } from "@/lib/time-of-day";
 
 type TimeState = Readonly<{ time: TimeId; mode: TimeMode; setMode: (mode: TimeMode) => void }>;
 
@@ -19,7 +19,7 @@ function readMode(): TimeMode {
   try {
     storedMode = parseTimeMode(window.sessionStorage.getItem(TIME_STORAGE_KEY));
   } catch {
-    storedMode = "auto";
+    storedMode = DEFAULT_TIME_MODE;
   }
   return storedMode;
 }
@@ -27,7 +27,7 @@ function readMode(): TimeMode {
 function writeMode(mode: TimeMode) {
   storedMode = mode;
   try {
-    if (mode === "auto") window.sessionStorage.removeItem(TIME_STORAGE_KEY);
+    if (mode === DEFAULT_TIME_MODE) window.sessionStorage.removeItem(TIME_STORAGE_KEY);
     else window.sessionStorage.setItem(TIME_STORAGE_KEY, mode);
   } catch {
     // storage blocked (private mode): the choice still applies for this page view
@@ -51,11 +51,12 @@ const clockTime = (): TimeId => timeForHour(new Date().getHours());
 const noopSubscribe = () => () => {};
 
 /**
- * Which painting is showing. The inline boot script set data-time on <html> before paint; after hydration
- * this keeps it in sync with the clock (auto) or the visitor's choice. CSS does the crossfade.
+ * Which painting is showing: night unless the visitor picks another, or Auto to follow their clock. The
+ * inline boot script set data-time on <html> before paint; after hydration this keeps it in sync. CSS
+ * does the crossfade.
  */
 export function TimeProvider({ children }: Readonly<{ children: React.ReactNode }>) {
-  const mode = useSyncExternalStore(subscribeMode, readMode, () => "auto" as const);
+  const mode = useSyncExternalStore(subscribeMode, readMode, () => DEFAULT_TIME_MODE);
   const clock = useSyncExternalStore(subscribeClock, clockTime, () => "sunset" as const);
   // false while hydrating, so the server's placeholder time is never written over the boot script's
   const isHydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);

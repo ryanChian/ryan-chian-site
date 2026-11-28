@@ -51,21 +51,44 @@
 html[data-time="night"] .stars {
   opacity: 1;
 }
+/* over the painting, inside the window; fades with the painting (the city's lights sit on top of the stars) */
+.stars--window {
+  pointer-events: none;
+}
+/* Each star twinkles on its own timing (set inline): a slow swell to its brightest, a small flicker, then back down. */
 .star {
   position: absolute;
   border-radius: 50%;
   background: #fff8e8;
-  box-shadow: 0 0 6px rgb(255 248 232 / 0.8);
-  animation: twinkle ease-in-out infinite alternate;
+  box-shadow: 0 0 var(--glow, 6px) rgb(255 248 232 / 0.85);
+  opacity: var(--lo, 0.3);
+  animation-name: twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 @keyframes twinkle {
-  from {
-    opacity: 0.25;
-    transform: scale(0.7);
+  0%,
+  100% {
+    opacity: var(--lo, 0.3);
+    transform: scale(0.75);
   }
-  to {
-    opacity: 1;
-    transform: scale(1.1);
+  42% {
+    opacity: var(--hi, 1);
+    transform: scale(var(--peak, 1.1));
+  }
+  52% {
+    opacity: calc(var(--hi, 1) * 0.72);
+    transform: scale(calc(var(--peak, 1.1) * 0.92));
+  }
+  60% {
+    opacity: var(--hi, 1);
+    transform: scale(var(--peak, 1.1));
+  }
+}
+/* with reduced motion the stars hold still, but bright enough to read as stars */
+@media (prefers-reduced-motion: reduce) {
+  .star {
+    opacity: calc(var(--hi, 1) * 0.8);
   }
 }
 
@@ -168,7 +191,7 @@ html[data-time="night"] .flocks {
 html[data-time="sunrise"] .skyline[data-scene="sunrise"],
 html[data-time="sunset"] .skyline[data-scene="sunset"],
 html[data-time="night"] .skyline[data-scene="night"],
-html:not([data-time]) .skyline[data-scene="sunrise"] {
+html:not([data-time]) .skyline[data-scene="night"] {
   opacity: 1;
 }
 .skyline-img,

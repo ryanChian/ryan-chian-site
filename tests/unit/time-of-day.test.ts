@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { TIME_IDS, parseTimeMode, resolveTime, timeForHour, timeBootScript, timeFromDataset } from "@/lib/time-of-day";
+import { DEFAULT_TIME_MODE, TIME_IDS, parseTimeMode, resolveTime, timeForHour, timeBootScript, timeFromDataset } from "@/lib/time-of-day";
 
 describe("timeForHour", () => {
   test("mornings are sunrise", () => {
@@ -33,7 +33,7 @@ describe("parseTimeMode", () => {
     for (const m of ["auto", ...TIME_IDS]) expect(parseTimeMode(m)).toBe(m);
   });
   test("falls back to auto for anything else", () => {
-    for (const bad of [null, undefined, "", "noon", 3, {}]) expect(parseTimeMode(bad)).toBe("auto");
+    for (const bad of [null, undefined, "", "noon", 3, {}]) expect(parseTimeMode(bad)).toBe("night");
   });
 });
 
@@ -52,14 +52,18 @@ describe("timeBootScript", () => {
     new Function("window", "document", "sessionStorage", "Date", timeBootScript())(fakeWindow, fakeWindow.document, fakeWindow.sessionStorage, fakeWindow.Date);
     return dataset.time;
   };
-  test("sets the same time as timeForHour before React loads", () => {
-    for (let h = 0; h < 24; h++) expect(run(h, null)).toBe(timeForHour(h));
+  test("opens on night by default, whatever the hour", () => {
+    expect(DEFAULT_TIME_MODE).toBe("night");
+    for (let h = 0; h < 24; h++) expect(run(h, null)).toBe("night");
+  });
+  test("follows the clock like timeForHour when the visitor chose Auto", () => {
+    for (let h = 0; h < 24; h++) expect(run(h, "auto")).toBe(timeForHour(h));
   });
   test("honours a manual choice saved for this visit", () => {
     expect(run(8, "night")).toBe("night");
   });
   test("ignores junk in storage", () => {
-    expect(run(8, "<script>")).toBe("sunrise");
+    expect(run(8, "<script>")).toBe("night");
   });
 });
 
@@ -68,7 +72,7 @@ describe("timeFromDataset", () => {
     for (const t of TIME_IDS) expect(timeFromDataset(t)).toBe(t);
   });
   test("falls back to sunrise when missing or unknown", () => {
-    expect(timeFromDataset(undefined)).toBe("sunrise");
-    expect(timeFromDataset("auto")).toBe("sunrise");
+    expect(timeFromDataset(undefined)).toBe("night");
+    expect(timeFromDataset("auto")).toBe("night");
   });
 });

@@ -7,7 +7,10 @@ export const SUNRISE_FROM = 5;
 export const SUNSET_FROM = 12;
 export const NIGHT_FROM = 18;
 
-/** sessionStorage key for a manual choice; it lasts for the visit, then the clock takes over again. */
+/** What a visitor sees until they pick something else in the toggle. */
+export const DEFAULT_TIME_MODE: TimeMode = "night";
+
+/** sessionStorage key for the visitor's choice (a time of day, or "auto"); it lasts for the visit. */
 export const TIME_STORAGE_KEY = "rc-time";
 
 const HOURS_PER_DAY = 24;
@@ -24,21 +27,23 @@ export function resolveTime(mode: TimeMode, now: Date): TimeId {
 }
 
 export function parseTimeMode(raw: unknown): TimeMode {
-  return raw === "auto" || TIME_IDS.includes(raw as TimeId) ? (raw as TimeMode) : "auto";
+  return raw === "auto" || TIME_IDS.includes(raw as TimeId) ? (raw as TimeMode) : DEFAULT_TIME_MODE;
 }
 
 /**
  * Inline script for <head>: sets data-time on <html> before first paint, so the right painting shows
- * with no flash. Mirrors timeForHour and parseTimeMode; the unit tests keep them in step.
+ * with no flash. Mirrors timeForHour and parseTimeMode (night unless the visitor chose otherwise); the unit
+ * tests keep them in step.
  */
 export function timeBootScript(): string {
   return `(function(){try{var m=null;try{m=sessionStorage.getItem(${JSON.stringify(TIME_STORAGE_KEY)})}catch(e){}
 var ok=${JSON.stringify(TIME_IDS)};var h=new Date().getHours();
-var t=ok.indexOf(m)>-1?m:(h>=${SUNRISE_FROM}&&h<${SUNSET_FROM}?"sunrise":h>=${SUNSET_FROM}&&h<${NIGHT_FROM}?"sunset":"night");
+var c=h>=${SUNRISE_FROM}&&h<${SUNSET_FROM}?"sunrise":h>=${SUNSET_FROM}&&h<${NIGHT_FROM}?"sunset":"night";
+var t=ok.indexOf(m)>-1?m:m==="auto"?c:${JSON.stringify(DEFAULT_TIME_MODE)};
 document.documentElement.dataset.time=t}catch(e){}})();`;
 }
 
-/** The painting currently showing, read from html[data-time]. Falls back to the first scene. */
+/** The painting currently showing, read from html[data-time]. Falls back to night, the default. */
 export function timeFromDataset(raw: string | undefined): TimeId {
-  return TIME_IDS.includes(raw as TimeId) ? (raw as TimeId) : TIME_IDS[0];
+  return TIME_IDS.includes(raw as TimeId) ? (raw as TimeId) : "night";
 }

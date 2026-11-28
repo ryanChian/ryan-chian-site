@@ -1,7 +1,7 @@
 "use client";
 
 import { SCENES } from "@/lib/scenes";
-import type { TimeId, TimeMode } from "@/lib/time-of-day";
+import type { TimeId } from "@/lib/time-of-day";
 import { useTime } from "@/components/time/TimeProvider";
 
 const ICONS: Readonly<Record<TimeId, React.ReactNode>> = {
@@ -22,10 +22,9 @@ const ICONS: Readonly<Record<TimeId, React.ReactNode>> = {
   night: <path d="M12.8 11.6A5 5 0 0 1 7 4.2a5 5 0 1 0 5.8 7.4Z" />,
 };
 
-/** Auto follows the visitor's clock; the three icons pin a time of day for this visit. */
+/** Night is selected to start. The icons pick a time of day for this visit; Auto follows the visitor's clock. */
 export function TimeToggle() {
   const { time, mode, setMode } = useTime();
-  const choose = (next: TimeMode) => setMode(next === mode ? "auto" : next);
   return (
     <div className="time-toggle" role="group" aria-label="Time of day">
       <button type="button" className="time-btn time-btn--auto" data-cursor="link" aria-pressed={mode === "auto"} title="Match your local time" onClick={() => setMode("auto")}>
@@ -41,7 +40,7 @@ export function TimeToggle() {
           aria-pressed={mode === s.id}
           aria-label={s.label}
           title={s.label}
-          onClick={() => choose(s.id)}
+          onClick={() => setMode(s.id)}
         >
           <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {ICONS[s.id]}

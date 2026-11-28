@@ -26,7 +26,8 @@ export const THEME_VARS: readonly ThemeVar[] = Object.freeze([
 
 /** CSS for a <style> tag in <head>: typed properties (so colors interpolate) and one block per time of day. */
 export function sceneThemeCss(): string {
-  const first = SCENES[0];
+  // before data-time is set (or with scripts off), the default night scene
+  const first = SCENES.find((s) => s.id === "night") ?? SCENES[0];
   const registered = THEME_VARS.filter((v) => v.syntax !== "*")
     .map((v) => `@property ${v.name}{syntax:"${v.syntax}";inherits:true;initial-value:${v.value(first)}}`)
     .join("");

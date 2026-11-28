@@ -5,6 +5,8 @@
   --panel-faint: rgb(222 214 255 / 0.45);
   --panel-rule: rgb(150 135 240 / 0.22);
   --panel-edge: rgb(150 135 240 / 0.5);
+  /* the pendant lamp's warm light */
+  --panel-gold: #ffd696;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -338,33 +340,112 @@ a.spine:hover {
   padding-top: 12px;
 }
 .contact-row {
+  position: relative;
   display: grid;
   grid-template-columns: 9rem 1fr;
   gap: 16px;
-  align-items: baseline;
-  padding: 18px 0;
+  align-items: center;
+  margin: 0 -14px;
+  padding: 18px 14px;
   border-bottom: 1px solid var(--panel-rule);
+  border-radius: 12px;
+  transition:
+    background 0.25s ease-out,
+    transform 0.3s var(--ease-out);
 }
 .contact-label {
   font: 500 12px/1.4 var(--font-ui);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--panel-muted);
+  transition: color 0.25s ease-out;
 }
-.contact-value {
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  line-height: 1.2;
   color: var(--panel-ink);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  text-decoration: none;
+  transition: color 0.25s ease-out;
+}
+/* the link's hit area covers the whole row */
+.contact-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.contact-link:focus-visible {
+  outline: none;
+}
+.contact-icon {
+  flex: none;
+  width: 0.78em;
+  height: 0.78em;
+  opacity: 0.85;
+}
+.contact-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  color: inherit;
+  /* the underline draws in from the left on hover */
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.4s var(--ease-out);
+}
+.contact-arrow {
+  font: 400 0.6em/1 var(--font-ui);
+  opacity: 0.7;
+  transition:
+    transform 0.3s var(--ease-out),
+    opacity 0.25s ease-out;
+}
+.contact-row:has(.contact-link:hover),
+.contact-row:has(.contact-link:focus-visible) {
+  background: rgb(255 255 255 / 0.045);
+  transform: translateX(4px);
+}
+.contact-row:has(.contact-link:hover) .contact-link,
+.contact-row:has(.contact-link:focus-visible) .contact-link {
+  color: var(--panel-gold);
+}
+.contact-row:has(.contact-link:hover) .contact-label,
+.contact-row:has(.contact-link:focus-visible) .contact-label {
+  color: var(--panel-ink);
+}
+.contact-row:has(.contact-link:hover) .contact-text,
+.contact-row:has(.contact-link:focus-visible) .contact-text {
+  background-size: 100% 1px;
+}
+.contact-row:has(.contact-link:hover) .contact-arrow,
+.contact-row:has(.contact-link:focus-visible) .contact-arrow {
+  opacity: 1;
+  transform: translate(3px, -3px);
+}
+.contact-row:has(.contact-link:focus-visible) {
+  outline: 2px solid var(--panel-gold);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-row,
+  .contact-arrow,
+  .contact-text {
+    transition: none;
+  }
 }
 .contact-value-wrap {
   display: inline-flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 10px 16px;
 }
 .contact-copy {
+  /* above the row's stretched link, so it stays its own button */
+  position: relative;
+  z-index: 1;
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid rgb(206 196 255 / 0.32);

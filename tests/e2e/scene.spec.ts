@@ -45,34 +45,42 @@ test.describe("scene", () => {
 });
 
 test.describe("time of day", () => {
-  test("mornings follow the visitor's clock to sunrise", async ({ page }) => {
+  test("opens on night even in the morning, with Night selected in the toggle", async ({ page }) => {
     await page.clock.install({ time: new Date(2026, 5, 1, 8, 15) });
     await page.goto("/");
-    await expect(html(page)).toHaveAttribute("data-time", "sunrise");
-  });
-
-  test("after 6pm it is night", async ({ page }) => {
-    await page.clock.install({ time: new Date(2026, 5, 1, 21, 0) });
-    await page.goto("/");
     await expect(html(page)).toHaveAttribute("data-time", "night");
+    await expect(page.getByRole("button", { name: "Night" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("the toggle switches the painting, survives a reload, and Auto goes back to the clock", async ({ page }) => {
+  test("the toggle switches the painting, survives a reload, and Auto follows the clock", async ({ page }) => {
     await page.clock.install({ time: new Date(2026, 5, 1, 8, 15) });
     await page.goto("/");
-    const night = page.getByRole("button", { name: "Night" });
-    await night.click();
-    await expect(html(page)).toHaveAttribute("data-time", "night");
-    await expect(night).toHaveAttribute("aria-pressed", "true");
+    const sunset = page.getByRole("button", { name: "Sunset" });
+    await sunset.click();
+    await expect(html(page)).toHaveAttribute("data-time", "sunset");
+    await expect(sunset).toHaveAttribute("aria-pressed", "true");
     await page.reload();
-    await expect(html(page)).toHaveAttribute("data-time", "night");
+    await expect(html(page)).toHaveAttribute("data-time", "sunset");
     await page.getByRole("button", { name: "Auto" }).click();
     await expect(html(page)).toHaveAttribute("data-time", "sunrise");
+    await page.reload();
+    await expect(html(page)).toHaveAttribute("data-time", "sunrise");
+  });
+
+  test("night stars twinkle, each on its own timing", async ({ page }) => {
+    await page.goto("/");
+    const stars = page.locator(".star");
+    await expect.poll(() => stars.count()).toBeGreaterThan(20);
+    const timings = await stars.evaluateAll((els) => els.map((el) => `${getComputedStyle(el).animationDuration}/${getComputedStyle(el).animationDelay}`));
+    expect(new Set(timings).size).toBeGreaterThan(20);
+    const s = stars.first();
+    const a = await s.evaluate((el) => getComputedStyle(el).opacity);
+    await expect.poll(() => s.evaluate((el) => getComputedStyle(el).opacity), { timeout: 4000 }).not.toBe(a);
   });
 
   test("crossfades rather than cutting", async ({ page }) => {
-    await page.clock.install({ time: new Date(2026, 5, 1, 8, 15) });
     await page.goto("/");
+    await page.getByRole("button", { name: "Sunrise" }).click();
     const sunrise = '.skyline[data-scene="sunrise"]';
     await expect.poll(() => opacityOf(page, sunrise)).toBe(1);
     // click and sample inside the page in one go, so a busy test machine can't skip past the middle of the fade

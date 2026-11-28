@@ -193,6 +193,38 @@ test.describe("panels", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("rchian@usc.edu");
   });
 
+  test("Contact rows: an icon and arrow on each, the whole row is the link, and hover/focus cues show", async ({ page, isMobile }) => {
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Contact" }).click();
+    const dialog = page.getByRole("dialog", { name: "Contact" });
+    const rows = dialog.locator(".contact-row");
+    await expect(rows).toHaveCount(3);
+    await expect(dialog.locator(".contact-icon")).toHaveCount(3);
+    await expect(dialog.locator(".contact-arrow")).toHaveCount(3);
+    // a point on the row's label, away from the text, still lands on the row's link
+    for (let i = 0; i < 3; i++) {
+      const label = await rows.nth(i).locator(".contact-label").boundingBox();
+      if (!label) throw new Error("label not laid out");
+      const href = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href") ?? null, [label.x + 4, label.y + label.height / 2]);
+      expect(href).toBe(["mailto:rchian@usc.edu", "https://linkedin.com/in/ryanchian", "https://github.com/ryanChian"][i]);
+    }
+    const link = rows.nth(1).locator(".contact-link");
+    const text = rows.nth(1).locator(".contact-text");
+    const before = await text.evaluate((el) => getComputedStyle(el).color);
+    if (!isMobile) {
+      await rows.nth(1).hover();
+      await expect.poll(() => text.evaluate((el) => getComputedStyle(el).color)).not.toBe(before);
+      await expect.poll(() => rows.nth(1).evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+      await page.mouse.move(0, 0);
+    }
+    await link.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect.poll(() => rows.nth(1).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+    // the copy button still works on its own and isn't swallowed by the row link
+    await expect(dialog.getByRole("button", { name: "Copy email address" })).toBeVisible();
+  });
+
   test("Projects ends with The Trojan Horse, linking to its website", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Projects" }).click();
