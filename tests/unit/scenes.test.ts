@@ -10,7 +10,7 @@ describe("scenes", () => {
   });
   test("every color is a 6-digit hex", () => {
     for (const s of SCENES) {
-      const colors = [s.zenith, s.imageTop, s.water, s.waterDeep, s.glint, s.ripple, s.line, s.skyMid, s.cloudTop, s.cloudBottom, s.tint, ...s.sparkle];
+      const colors = [s.zenith, s.imageTop, s.water, s.waterDeep, s.line, s.skyMid, s.cloudTop, s.cloudBottom, s.tint, ...s.sparkle];
       for (const c of colors) expect(c).toMatch(HEX);
     }
   });
@@ -19,13 +19,6 @@ describe("scenes", () => {
       expect(s.width / s.height).toBeGreaterThan(5);
       expect(s.horizon).toBeGreaterThan(0.8);
       expect(s.horizon).toBeLessThan(0.95);
-    }
-  });
-  test("the sun or moon sits inside the painting", () => {
-    for (const s of SCENES) {
-      expect(s.light.x).toBeGreaterThan(0);
-      expect(s.light.x).toBeLessThan(1);
-      expect(s.light.y).toBeLessThan(s.horizon);
     }
   });
   test("only night switches the lamp on and has window lights", () => {

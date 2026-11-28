@@ -100,16 +100,12 @@ test.describe("time of day", () => {
 });
 
 test.describe("motion", () => {
-  test("has no drifting clouds and no animated water", async ({ page }) => {
+  test("has no drifting clouds and nothing drawn over the painted water", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".sky-cloud, .window-cloud, .window-cloud-drift")).toHaveCount(0);
-    const water = page.locator(".water-canvas");
-    await expect(water).toHaveCount(1);
-    const frame = () => water.evaluate((c: HTMLCanvasElement) => c.toDataURL());
-    const before = await frame();
-    await page.waitForTimeout(1500);
-    expect(await frame()).toBe(before);
+    await expect(page.locator(".water-canvas, .water-box")).toHaveCount(0);
   });
+
 
   test("the subtitle reads as interactive: letters lift and brighten under the pointer", async ({ page, isMobile }) => {
     test.skip(isMobile, "no hover on touch");

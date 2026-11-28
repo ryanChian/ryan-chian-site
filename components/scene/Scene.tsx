@@ -10,7 +10,6 @@ import { Hotspots } from "./Hotspots";
 import { Motes } from "./Motes";
 import { Sky } from "./Sky";
 import { Skyline } from "./Skyline";
-import { Water } from "./Water";
 
 /** Max pointer shift in px. The city moves more than the balcony, which reads as depth. */
 const FAR_DEPTH = 16;
@@ -43,9 +42,6 @@ export function Scene() {
         <motion.div className="stage-layer stage-far" style={{ x: far.x, y: far.y }} aria-hidden="true">
           <div className="water-fill" />
           <Skyline />
-          <div className="water-box">
-            <Water />
-          </div>
         </motion.div>
         <motion.div className="stage-layer stage-near" style={{ x: near.x, y: near.y }}>
           <div className="stage-art" aria-hidden="true">

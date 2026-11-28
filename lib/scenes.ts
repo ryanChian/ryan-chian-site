@@ -12,8 +12,6 @@ export type Scene = Readonly<{
   height: number;
   /** Waterline, as a fraction of the painting's height. */
   horizon: number;
-  /** Sun or moon, as fractions of the painting. Its reflection runs straight down from here. */
-  light: Readonly<{ x: number; y: number; isMoon: boolean }>;
   /** Top of the screen. */
   zenith: string;
   /** The painting's own top-row color; the sky gradient lands on it so there is no seam. */
@@ -21,10 +19,6 @@ export type Scene = Readonly<{
   /** The painting's bottom-row water, and a deeper tone for the bay closer to the balcony. */
   water: string;
   waterDeep: string;
-  /** Reflection of the sun or moon on the water. */
-  glint: string;
-  /** Light catching the crest of each wave. */
-  ripple: string;
   /** Outline color sampled from the painting. */
   line: string;
   /**
@@ -53,13 +47,10 @@ export const SCENES: readonly Scene[] = Object.freeze([
     width: 2114,
     height: 392,
     horizon: 344 / 392,
-    light: Object.freeze({ x: 0.32, y: 0.71, isMoon: false }),
     zenith: "#563E8E",
     imageTop: "#AD76B9",
     water: "#9460A7",
     waterDeep: "#6E4A93",
-    glint: "#FFD9A0",
-    ripple: "#E7A9CF",
     line: "#352171",
     skyMid: "#6A4F9E",
     cloudTop: "#FFDCC0",
@@ -78,13 +69,10 @@ export const SCENES: readonly Scene[] = Object.freeze([
     width: 2110,
     height: 390,
     horizon: 332 / 390,
-    light: Object.freeze({ x: 0.32, y: 0.71, isMoon: false }),
     zenith: "#4A5FC0",
     imageTop: "#89A6F3",
     water: "#A48BC9",
     waterDeep: "#7A66AC",
-    glint: "#FFE0A6",
-    ripple: "#E9CFEA",
     line: "#362E6F",
     skyMid: "#5268C8",
     cloudTop: "#FFF1DC",
@@ -103,13 +91,10 @@ export const SCENES: readonly Scene[] = Object.freeze([
     width: 2102,
     height: 380,
     horizon: 336 / 380,
-    light: Object.freeze({ x: 0.23, y: 0.21, isMoon: true }),
     zenith: "#0E1645",
     imageTop: "#192764",
     water: "#353984",
     waterDeep: "#1F2463",
-    glint: "#FFF0C8",
-    ripple: "#7B86D6",
     line: "#08071A",
     skyMid: "#152058",
     cloudTop: "#6E66BC",

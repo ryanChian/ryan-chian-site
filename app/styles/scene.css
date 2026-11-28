@@ -228,14 +228,6 @@ html[data-time="night"] .skyline-lights {
   }
 }
 
-.water-box {
-  position: absolute;
-  left: -5%;
-  width: 110%;
-  top: 67.2%;
-  bottom: 0;
-}
-.water-canvas,
 .motes-canvas {
   position: absolute;
   inset: 0;
