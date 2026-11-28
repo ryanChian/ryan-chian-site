@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FOREGROUND, HORIZON, PLANT_LEFT, SKYLINE_SCALE, skylineBox, toStagePercent } from "@/lib/stage";
+import { FOREGROUND, HORIZON, PLANT_LEFT, SKYLINE_SCALE, skylineBox, toStagePercent, zoomShift } from "@/lib/stage";
 import { SCENES } from "@/lib/scenes";
 
 describe("skylineBox", () => {
@@ -32,5 +32,26 @@ describe("toStagePercent", () => {
   test("places the plant inside the painting", () => {
     expect(PLANT_LEFT.left + PLANT_LEFT.width).toBeLessThanOrEqual(FOREGROUND.width);
     expect(PLANT_LEFT.top + PLANT_LEFT.height).toBeLessThanOrEqual(FOREGROUND.height);
+  });
+});
+
+describe("zoomShift", () => {
+  const W = 1440;
+  const H = 900;
+  test("drifts the object toward the middle", () => {
+    const { x, y } = zoomShift({ x: 1200, y: 700 }, { width: W, height: H }, 1.45, 0.35);
+    expect(x).toBeLessThan(0);
+    expect(y).toBeLessThan(0);
+  });
+  test("never pulls the room's edge into view", () => {
+    for (const origin of [{ x: 20, y: 20 }, { x: 160, y: 760 }, { x: 1420, y: 880 }, { x: 720, y: 450 }]) {
+      const s = 1.45;
+      const { x, y } = zoomShift(origin, { width: W, height: H }, s, 0.35);
+      // after scaling about the origin and shifting, the scene must still cover 0..W and 0..H
+      expect(origin.x * (1 - s) + x).toBeLessThanOrEqual(1e-9);
+      expect(origin.x + s * (W - origin.x) + x).toBeGreaterThanOrEqual(W - 1e-9);
+      expect(origin.y * (1 - s) + y).toBeLessThanOrEqual(1e-9);
+      expect(origin.y + s * (H - origin.y) + y).toBeGreaterThanOrEqual(H - 1e-9);
+    }
   });
 });

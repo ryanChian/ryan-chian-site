@@ -74,12 +74,26 @@ test.describe("time of day", () => {
     await page.goto("/");
     const sunrise = '.skyline[data-scene="sunrise"]';
     await expect.poll(() => opacityOf(page, sunrise)).toBe(1);
+    // sample every frame inside the page, so a busy test machine can't skip past the middle of the fade
+    const samples = page.evaluate(
+      (sel) =>
+        new Promise<number[]>((resolve) => {
+          const el = document.querySelector(sel);
+          const seen: number[] = [];
+          const start = performance.now();
+          const tick = () => {
+            if (el) seen.push(Number(getComputedStyle(el).opacity));
+            if (performance.now() - start < 2500) requestAnimationFrame(tick);
+            else resolve(seen);
+          };
+          requestAnimationFrame(tick);
+        }),
+      sunrise,
+    );
     await page.getByRole("button", { name: "Sunset" }).click();
-    // partway through the fade both paintings are visible
-    await expect.poll(() => opacityOf(page, sunrise), { intervals: [50] }).toBeLessThan(0.95);
-    const mid = await opacityOf(page, sunrise);
-    expect(mid).toBeGreaterThan(0.05);
-    await expect.poll(() => opacityOf(page, sunrise), { timeout: 5000 }).toBe(0);
+    const seen = await samples;
+    expect(seen.some((o) => o > 0.05 && o < 0.95)).toBe(true);
+    await expect.poll(() => opacityOf(page, sunrise), { timeout: 8000 }).toBe(0);
   });
 });
 

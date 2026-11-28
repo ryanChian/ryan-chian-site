@@ -2,6 +2,8 @@
 @import "./styles/scene.css";
 @import "./styles/type.css";
 @import "./styles/chrome.css";
+@import "./styles/hotspots.css";
+@import "./styles/panels.css";
 @import "./styles/cursor.css";
 
 @theme {

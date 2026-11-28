@@ -3,6 +3,46 @@
   top: 18px;
   right: var(--gutter);
   z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-nav {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav-btn {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+  font: 500 14px/1 var(--font-ui);
+  cursor: pointer;
+  transition: background-color 0.25s ease-out;
+}
+.nav-btn:hover,
+.nav-btn[aria-current="page"] {
+  background: rgb(255 246 236 / 0.12);
+}
+
+/* Phones: the section links become a bar at the bottom, in thumb reach. */
+@media (max-width: 760px) {
+  .pill-nav--sections {
+    position: fixed;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    translate: -50% 0;
+  }
+  .nav-btn {
+    height: 40px;
+    padding: 0 13px;
+  }
 }
 
 .pill-nav {
@@ -58,4 +98,13 @@
 .time-btn[data-current="true"][aria-pressed="false"] {
   color: var(--cream);
   background-image: radial-gradient(circle at 50% 88%, var(--sparkle-0) 2px, transparent 2.5px);
+}
+
+/* The panel has its own way back; the nav steps aside so it doesn't show through. */
+.site-header,
+.pill-nav--sections {
+  transition: opacity 0.35s ease-out;
+}
+html:has(.panel-dialog[open]) :is(.site-header, .pill-nav--sections) {
+  opacity: 0;
 }

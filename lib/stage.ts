@@ -40,3 +40,20 @@ export function toStagePercent(box: Box): Readonly<{ left: string; top: string; 
 
 /** Height (foreground px) of the generated roof that continues above the painting. Matches scripts/build-scene.mjs. */
 export const ROOF_EXTENSION_HEIGHT = 520;
+
+type Point = Readonly<{ x: number; y: number }>;
+type Size = Readonly<{ width: number; height: number }>;
+
+/**
+ * Translation to apply while scaling the scene by `scale` about `origin`: moves the object `pull` of the way
+ * toward the middle of the screen, but never so far that the scene's edge comes into view.
+ */
+export function zoomShift(origin: Point, viewport: Size, scale: number, pull: number): Point {
+  const axis = (at: number, size: number) => {
+    const wanted = (size / 2 - at) * pull;
+    const max = (scale - 1) * at; // left/top edge stays at or beyond 0
+    const min = size - at - scale * (size - at); // right/bottom edge stays at or beyond the screen
+    return Math.min(max, Math.max(min, wanted));
+  };
+  return { x: axis(origin.x, viewport.width), y: axis(origin.y, viewport.height) };
+}

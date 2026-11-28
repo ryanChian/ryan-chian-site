@@ -6,6 +6,7 @@ import { magnetPull } from "@/lib/pointer";
 import { getScene } from "@/lib/scenes";
 import { parseTimeMode } from "@/lib/time-of-day";
 import { useMotionPrefs } from "@/components/motion/MotionPrefs";
+import { usePanel } from "@/components/panels/PanelContext";
 import { usePointer } from "@/components/pointer/PointerProvider";
 import { SparkleCanvas, type SparkleCanvasHandle } from "./SparkleCanvas";
 
@@ -46,6 +47,22 @@ export function Cursor() {
   const [isVisible, setIsVisible] = useState(false);
   const modeRef = useRef<CursorMode>("default");
   const sparkles = useRef<SparkleCanvasHandle>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const { open } = usePanel();
+
+  // The panel is a modal dialog in the browser's top layer. The cursor is a manual popover so it can sit
+  // in the top layer too; re-showing it after the dialog opens puts it back on top.
+  useEffect(() => {
+    const layer = layerRef.current;
+    if (!layer || typeof layer.showPopover !== "function") return;
+    // first show on mount; afterwards only when a panel opens, to get back above the dialog
+    if (open === null && layer.matches(":popover-open")) return;
+    const frame = requestAnimationFrame(() => {
+      if (layer.matches(":popover-open")) layer.hidePopover();
+      layer.showPopover();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, isEnabled]);
 
   useEffect(() => {
     if (!isEnabled) return;
@@ -115,7 +132,7 @@ export function Cursor() {
   if (!isEnabled) return null;
 
   return (
-    <div className="cursor-layer" aria-hidden="true" data-visible={isVisible} data-mode={mode}>
+    <div ref={layerRef} popover="manual" className="cursor-layer" aria-hidden="true" data-visible={isVisible} data-mode={mode}>
       <SparkleCanvas ref={sparkles} />
       <motion.div className="cursor-ring" style={{ x: ringX, y: ringY, width: size, height: size }} animate={{ scale: isPressed ? 0.8 : 1 }} transition={{ type: "spring", stiffness: 500, damping: 22 }}>
         <span className="cursor-label">{label}</span>
