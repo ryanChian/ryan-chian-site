@@ -34,7 +34,7 @@
 }
 .hotspot-light {
   inset: 0;
-  background-image: url("/scene/foreground.webp");
+  background-image: url("/scene/foreground-full.webp");
   background-repeat: no-repeat;
   filter: var(--grade) brightness(1.32) saturate(1.12);
   mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);

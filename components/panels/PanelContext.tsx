@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
-import { hotspotForSection, type SectionId } from "@/lib/hotspots";
+import { hotspotForSection, type InterestId, type SectionId } from "@/lib/hotspots";
 
 type Origin = Readonly<{ x: number; y: number }>;
 
@@ -9,8 +9,10 @@ type PanelState = Readonly<{
   open: SectionId | null;
   /** Viewport point the scene zooms toward: the object that opened the panel. */
   origin: Origin | null;
+  /** Entry to scroll to inside the panel (the jersey opens Interests at basketball). */
+  item: InterestId | null;
   /** opener is the button that was used, so focus can go back to it (Safari doesn't focus clicked buttons). */
-  openSection: (section: SectionId, opener?: HTMLElement | null) => void;
+  openSection: (section: SectionId, opener?: HTMLElement | null, item?: InterestId) => void;
   close: () => void;
   /** Called once the dialog has really closed and the room is interactive again. */
   restoreFocus: () => void;
@@ -18,9 +20,9 @@ type PanelState = Readonly<{
 
 const PanelContext = createContext<PanelState | null>(null);
 
-/** Centre of the object for this section, so opening from the nav zooms to the same place as clicking it. */
-function originFor(section: SectionId): Origin | null {
-  const el = document.querySelector<HTMLElement>(`[data-hotspot="${hotspotForSection(section).id}"]`);
+/** Centre of the object that was used, or the section's first object when opened from the nav. */
+function originFor(section: SectionId, opener?: HTMLElement | null): Origin | null {
+  const el = opener?.dataset.hotspot ? opener : document.querySelector<HTMLElement>(`[data-hotspot="${hotspotForSection(section).id}"]`);
   if (!el) return null;
   const r = el.getBoundingClientRect();
   const inView = r.right > 0 && r.left < window.innerWidth;
@@ -31,12 +33,14 @@ function originFor(section: SectionId): Origin | null {
 export function PanelProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [open, setOpen] = useState<SectionId | null>(null);
   const [origin, setOrigin] = useState<Origin | null>(null);
+  const [item, setItem] = useState<InterestId | null>(null);
   const opener = useRef<HTMLElement | null>(null);
 
-  const openSection = useCallback((section: SectionId, from?: HTMLElement | null) => {
+  const openSection = useCallback((section: SectionId, from?: HTMLElement | null, entry?: InterestId) => {
     if (from) opener.current = from;
     else if (!opener.current && document.activeElement instanceof HTMLElement) opener.current = document.activeElement;
-    setOrigin(originFor(section));
+    setOrigin(originFor(section, from));
+    setItem(entry ?? null);
     setOpen(section);
   }, []);
 
@@ -48,7 +52,7 @@ export function PanelProvider({ children }: Readonly<{ children: React.ReactNode
     target?.focus({ preventScroll: true });
   }, []);
 
-  const value = useMemo(() => ({ open, origin, openSection, close, restoreFocus }), [open, origin, openSection, close, restoreFocus]);
+  const value = useMemo(() => ({ open, origin, item, openSection, close, restoreFocus }), [open, origin, item, openSection, close, restoreFocus]);
   return <PanelContext.Provider value={value}>{children}</PanelContext.Provider>;
 }
 

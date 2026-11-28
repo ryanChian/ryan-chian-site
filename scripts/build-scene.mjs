@@ -1,39 +1,43 @@
 // Turns the illustrations in assets/ into the optimized layers the site loads from public/scene/.
 // Usage: node scripts/build-scene.mjs
 //
-// The foreground is used as delivered, except that the upper half of the left plant is lifted into its
-// own layer so it can sway. Behind those leaves is transparent sky, so the cut leaves no hole.
+// The foreground (foreground2.png) is used as delivered once its painted-in checkerboard is keyed out. The
+// top of the potted plant on the cabinet is lifted into its own layer so it can sway; behind those leaves is
+// open window, so the cut leaves no hole.
 import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
+import { keyForeground } from "./key-foreground.mjs";
 
 const OUT = "public/scene";
 const QUALITY = 86;
+const FOREGROUND_SRC = "assets/foreground2.png";
 
-/** Region of foreground.png (px) holding only leaves over transparent sky. Must match lib/scene-geometry.ts. */
-const PLANT_LEFT = Object.freeze({ left: 0, top: 340, width: 200, height: 338 });
+/** Leaves of the cabinet plant that sit over open window. Must match PLANT in lib/stage.ts. */
+const PLANT = Object.freeze({ left: 174, top: 640, width: 110, height: 70 });
 
 async function webp(input, output) {
   const info = await sharp(input).webp({ quality: QUALITY, alphaQuality: 100, effort: 6 }).toFile(output);
   return { file: output, width: info.width, height: info.height, kb: Math.round(info.size / 1024) };
 }
 
-async function splitForeground() {
-  const src = "assets/foreground.png";
-  const { width, height } = await sharp(src).metadata();
-  const plant = await sharp(src).extract(PLANT_LEFT).png().toBuffer();
-  const hole = await sharp({
-    create: { width: PLANT_LEFT.width, height: PLANT_LEFT.height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 1 } },
-  })
+async function keyedForeground() {
+  const { data, width, height, keyedShare } = await keyForeground(FOREGROUND_SRC);
+  console.log(`checkerboard keyed out: ${(keyedShare * 100).toFixed(1)}% of the painting`);
+  return { png: await sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer(), width, height };
+}
+
+async function splitForeground(fg) {
+  const plant = await sharp(fg.png).extract(PLANT).png().toBuffer();
+  const hole = await sharp({ create: { width: PLANT.width, height: PLANT.height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 1 } } })
     .png()
     .toBuffer();
   // dest-out erases the region from the base, leaving the rest of the painting untouched
-  const base = await sharp(src)
-    .composite([{ input: hole, left: PLANT_LEFT.left, top: PLANT_LEFT.top, blend: "dest-out" }])
-    .png()
-    .toBuffer();
+  const base = await sharp(fg.png).composite([{ input: hole, left: PLANT.left, top: PLANT.top, blend: "dest-out" }]).png().toBuffer();
   return [
-    { ...(await webp(base, `${OUT}/foreground.webp`)), source: { width, height } },
-    await webp(plant, `${OUT}/plant-left.webp`),
+    { ...(await webp(base, `${OUT}/foreground.webp`)), source: { width: fg.width, height: fg.height } },
+    await webp(plant, `${OUT}/plant.webp`),
+    // the full painting, for the hover light on each object
+    await webp(fg.png, `${OUT}/foreground-full.webp`),
   ];
 }
 
@@ -95,32 +99,54 @@ async function splitNightLights() {
 }
 
 /**
- * The roof overhang is cut by the top edge of foreground.png. When the screen is taller than the painting,
- * this continues it upward: the top row is carried up along the roof beam's slope, and the lamp cord runs
- * straight up through it. Must match ROOF_EXTENSION in lib/stage.ts.
+ * The window header and sloped ceiling are cut by the top edge of the painting. When the screen is taller than
+ * the painting, this continues them upward: left of the ceiling's edge the top row runs straight up (wall);
+ * right of it the top row is carried up along the ceiling's slope; the lamp cord runs straight up through it.
+ * Must match ROOF_EXTENSION_HEIGHT in lib/stage.ts.
  */
 const ROOF = Object.freeze({
   height: 520,
-  /** Horizontal px per px of height along the beam, measured from the painting (x 1324 at y 0, 1564 at y 100). */
-  slope: 2.4,
-  cord: Object.freeze({ from: 1563, to: 1576, sampleRow: 5 }),
+  /** Horizontal px per px of height along the ceiling edge (x 1374 at y 20, 1549 at y 90). */
+  slope: 2.5,
+  /** Where the ceiling edge, extended, meets the painting's top row. */
+  edgeAtTop: 1324,
+  cord: Object.freeze({ from: 1559, to: 1578, sampleRow: 5 }),
+  /** Sideways blur radius for the wall, and the height over which the painting's own row fades into it. */
+  wallBlur: 220,
+  wallFade: 40,
 });
 
-async function extendRoof() {
-  const { data, info } = await sharp("assets/foreground.png").ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+async function extendRoof(fg) {
+  const { data, info } = await sharp(fg.png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const w = info.width;
-  const { height: h, slope, cord } = ROOF;
+  const { height: h, slope, edgeAtTop, cord } = ROOF;
   const at = (x, y) => data.subarray((y * w + x) * 4, (y * w + x) * 4 + 4);
-  // row 0 with the cord painted out: each side takes its nearest neighbour, so the beam edge it hides continues
+  // row 0 with the cord painted out: each side takes its nearest neighbour
   const mid = (cord.from + cord.to) / 2;
   const source = Array.from({ length: w }, (_, x) => {
     if (x < cord.from || x > cord.to) return at(x, 0);
     return x < mid ? at(cord.from - 1, 0) : at(cord.to + 1, 0);
   });
+  // the wall above the header: the top row blurred sideways, so running it upward gives soft shading, not streaks
+  const blurred = Array.from({ length: w }, (_, x) => {
+    const sum = [0, 0, 0, 0];
+    let count = 0;
+    for (let k = Math.max(0, x - ROOF.wallBlur); k <= Math.min(w - 1, x + ROOF.wallBlur); k++, count++) source[k].forEach((v, c) => (sum[c] += v));
+    return sum.map((v) => Math.round(v / count));
+  });
   const out = Buffer.alloc(w * h * 4);
   for (let y = 0; y < h; y++) {
     const rise = h - y; // distance above the painting's top edge
-    for (let x = 0; x < w; x++) out.set(source[Math.min(w - 1, Math.round(x + rise * slope))], (y * w + x) * 4);
+    const edge = edgeAtTop - rise * slope;
+    const toBlur = Math.min(1, rise / ROOF.wallFade);
+    for (let x = 0; x < w; x++) {
+      if (x < edge) {
+        const mixed = source[x].map((v, c) => Math.round(v * (1 - toBlur) + blurred[x][c] * toBlur));
+        out.set(mixed, (y * w + x) * 4);
+      } else {
+        out.set(source[Math.min(w - 1, Math.round(x + rise * slope))], (y * w + x) * 4);
+      }
+    }
     for (let x = cord.from + 1; x < cord.to; x++) out.set(at(x, cord.sampleRow), (y * w + x) * 4);
   }
   const png = await sharp(out, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
@@ -128,9 +154,10 @@ async function extendRoof() {
 }
 
 await mkdir(OUT, { recursive: true });
+const foreground = await keyedForeground();
 const results = [
-  ...(await splitForeground()),
-  await extendRoof(),
+  ...(await splitForeground(foreground)),
+  await extendRoof(foreground),
   await webp("assets/sunrise.png", `${OUT}/sunrise.webp`),
   await webp("assets/sunset.png", `${OUT}/sunset.webp`),
   ...(await splitNightLights()),

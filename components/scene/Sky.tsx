@@ -14,9 +14,10 @@ type DriftCloud = Readonly<{ top: string; phoneTop: string; width: string; durat
  * so cream letters never sit on a pale cloud.
  */
 const CLOUDS: readonly DriftCloud[] = [
-  { top: "1%", phoneTop: "36%", width: "clamp(160px, 16vw, 260px)", duration: 170, delay: -40, depth: 10, shape: 0, opacity: 0.92 },
-  { top: "3.5%", phoneTop: "42%", width: "clamp(130px, 13vw, 220px)", duration: 140, delay: -95, depth: 14, shape: 3, opacity: 0.95 },
-  { top: "6%", phoneTop: "33%", width: "clamp(80px, 7.5vw, 120px)", duration: 210, delay: -20, depth: 6, shape: 4, opacity: 0.8 },
+  { top: "2.5%", phoneTop: "36%", width: "clamp(160px, 16vw, 260px)", duration: 150, delay: -40, depth: 10, shape: 0, opacity: 0.92 },
+  { top: "5%", phoneTop: "42%", width: "clamp(130px, 13vw, 220px)", duration: 105, delay: -70, depth: 14, shape: 3, opacity: 0.95 },
+  { top: "7.5%", phoneTop: "33%", width: "clamp(80px, 7.5vw, 120px)", duration: 230, delay: -20, depth: 6, shape: 4, opacity: 0.8 },
+  { top: "1%", phoneTop: "46%", width: "clamp(110px, 10vw, 170px)", duration: 300, delay: -180, depth: 3, shape: 2, opacity: 0.6 },
 ];
 
 type BirdFlight = Readonly<{ top: string; duration: number; delay: number; scale: number }>;

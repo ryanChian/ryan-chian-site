@@ -17,14 +17,14 @@ export type Particle = Readonly<{
 
 type Random = () => number;
 
-const GRAVITY = 140;
+const GRAVITY = 60;
 const DRAG = 0.9;
 const TRAIL_SPEED = 40;
-const TRAIL_LIFE = [0.5, 0.9] as const;
-const TRAIL_SIZE = [3, 7] as const;
+const TRAIL_LIFE = [0.45, 0.8] as const;
+const TRAIL_SIZE = [1.6, 4] as const;
 const BURST_SPEED = [160, 320] as const;
 const BURST_LIFE = [0.55, 0.95] as const;
-const BURST_SIZE = [5, 10] as const;
+const BURST_SIZE = [3, 7] as const;
 
 const between = (r: Random, [min, max]: readonly [number, number]) => min + r() * (max - min);
 

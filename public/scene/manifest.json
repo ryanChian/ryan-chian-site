@@ -3,23 +3,29 @@
     "file": "public/scene/foreground.webp",
     "width": 1672,
     "height": 941,
-    "kb": 92,
+    "kb": 71,
     "source": {
       "width": 1672,
       "height": 941
     }
   },
   {
-    "file": "public/scene/plant-left.webp",
-    "width": 200,
-    "height": 338,
-    "kb": 29
+    "file": "public/scene/plant.webp",
+    "width": 110,
+    "height": 70,
+    "kb": 3
+  },
+  {
+    "file": "public/scene/foreground-full.webp",
+    "width": 1672,
+    "height": 941,
+    "kb": 74
   },
   {
     "file": "public/scene/roof.webp",
     "width": 1672,
     "height": 520,
-    "kb": 17
+    "kb": 15
   },
   {
     "file": "public/scene/sunrise.webp",

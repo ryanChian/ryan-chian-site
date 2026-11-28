@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildStrokes, rowDepth, seeded, strokeAt, stepWeights } from "@/lib/water";
+import { SWELL_DEPTHS, buildStrokes, columnSway, rowDepth, seeded, strokeAt, stepWeights, swellOffset } from "@/lib/water";
 
 describe("seeded", () => {
   test("repeats the same sequence for the same seed", () => {
@@ -85,5 +85,32 @@ describe("stepWeights", () => {
       w = stepWeights(w, "sunrise", 0.05, 1.5);
       expect(w.sunrise + w.sunset + w.night).toBeCloseTo(1, 6);
     }
+  });
+});
+
+describe("swellOffset", () => {
+  test("moves over time", () => {
+    expect(swellOffset(0.3, 0.5, 0)).not.toBeCloseTo(swellOffset(0.3, 0.5, 2), 3);
+  });
+  test("stays gentle: never more than ~4px, smaller near the horizon", () => {
+    let far = 0;
+    let near = 0;
+    for (let t = 0; t < 60; t += 0.7)
+      for (let x = 0; x <= 1; x += 0.05) {
+        far = Math.max(far, Math.abs(swellOffset(x, 0, t)));
+        near = Math.max(near, Math.abs(swellOffset(x, 1, t)));
+      }
+    expect(near).toBeLessThanOrEqual(4.2);
+    expect(far).toBeLessThan(near);
+  });
+  test("swell rows sit inside the water, in order", () => {
+    for (let i = 1; i < SWELL_DEPTHS.length; i++) expect(SWELL_DEPTHS[i]).toBeGreaterThan(SWELL_DEPTHS[i - 1]);
+    expect(SWELL_DEPTHS[SWELL_DEPTHS.length - 1]).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("columnSway", () => {
+  test("wavers by under half a percent of the bay", () => {
+    for (let t = 0; t < 100; t += 0.5) expect(Math.abs(columnSway(t))).toBeLessThanOrEqual(0.005);
   });
 });

@@ -16,13 +16,15 @@
   list-style: none;
 }
 .nav-btn {
-  height: 36px;
-  padding: 0 14px;
+  height: 46px;
+  padding: 0 18px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--cream);
-  font: 500 14px/1 var(--font-ui);
+  /* the section names share the hero's serif, so the nav reads as part of the scene's lettering */
+  font: italic 400 22px/1 var(--font-display);
+  letter-spacing: 0.005em;
   cursor: pointer;
   transition: background-color 0.25s ease-out;
 }
@@ -35,13 +37,22 @@
 @media (max-width: 760px) {
   .pill-nav--sections {
     position: fixed;
-    left: 50%;
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    translate: -50% 0;
+    left: 8px;
+    right: 8px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .section-nav {
+    width: 100%;
+    justify-content: space-between;
   }
   .nav-btn {
-    height: 40px;
-    padding: 0 13px;
+    height: 44px;
+    padding: 0 7px;
+    font-size: 17px;
+  }
+  .time-btn {
+    min-width: 44px;
+    height: 44px;
   }
 }
 
@@ -49,7 +60,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 5px;
+  padding: 6px;
   border-radius: 999px;
   background: var(--glass);
   border: 1px solid var(--glass-edge);
@@ -59,7 +70,7 @@
 
 .pill-divider {
   width: 1px;
-  height: 20px;
+  height: 24px;
   margin: 0 4px;
   background: var(--glass-edge);
 }
@@ -73,14 +84,17 @@
 .time-btn {
   display: inline-grid;
   place-items: center;
-  min-width: 36px;
-  height: 36px;
-  padding: 0 10px;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 12px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: rgb(255 246 236 / 0.9);
-  font: 500 13px/1 var(--font-ui);
+  /* "Auto" speaks in the subtitle's mono, small caps-style */
+  font: 500 12px/1 var(--font-code);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   cursor: pointer;
   transition:
     background-color 0.25s ease-out,

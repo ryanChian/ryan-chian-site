@@ -39,17 +39,21 @@ function measure(root: HTMLElement): readonly PlacedLabel[] {
     const centre = (h.box.left + h.box.width / 2) * scale;
     // objects cropped off screen (the books on a phone) get no label
     if (stageLeft + centre < 0 || stageLeft + centre > window.innerWidth) continue;
+    const top = h.box.top * scale;
+    const bottom = (h.box.top + h.box.height) * scale;
     requests.push({
       id: h.id,
       anchorX: centre,
-      anchorY: (h.labelSide === "above" ? h.box.top : h.box.top + h.box.height) * scale,
+      anchorY: h.labelSide === "above" ? top : bottom,
+      flipY: h.labelSide === "above" ? bottom : top,
       side: h.labelSide,
       width: label.offsetWidth,
       height: label.offsetHeight,
     });
   }
   try {
-    return placeLabels(requests, { minX: EDGE - stageLeft, maxX: window.innerWidth - EDGE - stageLeft, gap: LABEL_GAP });
+    // minY: the stage's top can sit above the screen on very wide displays (offsetTop is then negative)
+    return placeLabels(requests, { minX: EDGE - stageLeft, maxX: window.innerWidth - EDGE - stageLeft, minY: EDGE - stage.offsetTop, gap: LABEL_GAP });
   } catch {
     // a screen narrower than a label: show none rather than take the page down
     return [];
@@ -111,14 +115,15 @@ export function Hotspots() {
           className="hotspot"
           data-hotspot={h.id}
           data-active={active === h.id}
-          data-cursor="link"
+          data-cursor="object"
+          data-cursor-label={h.object}
           style={toStagePercent(h.box)}
           aria-label={`${h.object}: open ${h.title}`}
           onPointerEnter={() => setActive(h.id)}
           onPointerLeave={() => setActive((a) => (a === h.id ? null : a))}
           onFocus={() => setActive(h.id)}
           onBlur={() => setActive((a) => (a === h.id ? null : a))}
-          onClick={(e) => openSection(h.section, e.currentTarget)}
+          onClick={(e) => openSection(h.section, e.currentTarget, h.item)}
         >
           <span className="hotspot-halo" aria-hidden="true" />
           <span className="hotspot-light" style={cropOf(h.box)} aria-hidden="true" />

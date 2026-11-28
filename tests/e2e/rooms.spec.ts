@@ -65,6 +65,46 @@ test.describe("clickable objects", () => {
   }
 });
 
+test.describe("interests and hint", () => {
+  test("the jersey opens Interests at basketball, the golf clubs at golf", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the wall is cropped off on a phone; the nav covers Interests there");
+    await page.goto("/");
+    await page.getByRole("button", { name: "Jersey: open Interests" }).click();
+    const dialog = page.getByRole("dialog", { name: "Interests" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator("#interest-basketball")).toHaveAttribute("data-current", "true");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await page.getByRole("button", { name: "Golf clubs: open Interests" }).click();
+    await expect(dialog.locator("#interest-golf")).toHaveAttribute("data-current", "true");
+    await expect.poll(() => dialog.locator("#interest-golf").evaluate((el) => el.getBoundingClientRect().top < window.innerHeight)).toBe(true);
+  });
+
+  test("About has no eyebrow", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "About" }).click();
+    const dialog = page.getByRole("dialog", { name: "About" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".panel-eyebrow")).toHaveCount(0);
+  });
+
+  test("the hint stays up, and steps away while a panel is open", async ({ page }) => {
+    await page.goto("/");
+    const hint = page.locator(".room-hint");
+    await expect(hint).toBeVisible();
+    await expect(hint).toContainText("around the room to explore");
+    const box = await hint.boundingBox();
+    if (!box) throw new Error("hint not laid out");
+    // never on top of a clickable object
+    for (const zone of await page.locator(".hotspot").all()) {
+      const z = await zone.boundingBox();
+      if (z) expect(overlaps(box, z)).toBe(false);
+    }
+    await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Projects" }).click();
+    await expect.poll(() => hint.evaluate((el) => Number(getComputedStyle(el.closest(".hero") as Element).opacity))).toBeLessThan(0.05);
+  });
+});
+
 test.describe("panels", () => {
   test("clicking the laptop zooms in and opens Projects; Esc goes back and returns focus", async ({ page }) => {
     await page.goto("/");
@@ -92,7 +132,7 @@ test.describe("panels", () => {
   test("the nav opens each section", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Sections" });
-    await expect(nav.getByRole("button")).toHaveText(["Projects", "Writing", "About", "Contact"]);
+    await expect(nav.getByRole("button")).toHaveText(["Projects", "Writing", "Interests", "About", "Contact"]);
     for (const name of ["Writing", "About"]) {
       await nav.getByRole("button", { name }).click();
       const dialog = page.getByRole("dialog", { name });

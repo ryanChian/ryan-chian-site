@@ -3,10 +3,15 @@
  * --sw is the stage width. Landscape: the full balcony stays in view, sky fills any space above it.
  * Portrait phones: the stage is cropped around the desk on the right.
  */
-.scene {
-  /* fill the height if that crops no more than 10% off the left, so the books stay in view */
-  --sw: max(102vw, min(calc(100dvh * 1672 / 941 * 1.012), calc(102vw / 0.9)));
+:root {
+  /* landscape: the whole room is always in view (objects sit at both edges); a taller screen shows more wall above */
+  --sw: 101vw;
   --sh: calc(var(--sw) * 941 / 1672);
+  /* where the stage's top edge lands on screen (negative when the room is taller than the screen) */
+  --stage-top: calc(100dvh - var(--sh) * 0.99);
+}
+
+.scene {
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -14,7 +19,7 @@
 
 /* Portrait: fill the height and crop around the desk on the right. */
 @media (orientation: portrait) {
-  .scene {
+  :root {
     --sw: max(102vw, calc(100dvh * 1672 / 941 * 1.012));
   }
 }
@@ -31,8 +36,8 @@
   background: linear-gradient(
     180deg,
     var(--zenith) 0,
-    var(--sky-mid) calc(var(--strip-y) - var(--sh) * 0.02),
-    var(--image-top) calc(var(--strip-y) + var(--sh) * 0.07),
+    var(--sky-mid) calc(var(--strip-y) - var(--sh) * 0.05),
+    var(--image-top) calc(var(--strip-y) + var(--sh) * 0.09),
     var(--image-top) 100%
   );
 }
@@ -164,9 +169,14 @@ html[data-time="night"] .flocks {
   position: absolute;
   width: var(--sw);
   height: var(--sh);
-  /* anchored right, so the desk, matcha and phone are always on screen */
-  left: calc(100vw - var(--sw) * 0.995);
+  left: calc(50vw - var(--sw) / 2);
   bottom: calc(var(--sh) * -0.01);
+}
+/* portrait crops around the desk, so it anchors right */
+@media (orientation: portrait) {
+  .stage {
+    left: calc(100vw - var(--sw) * 0.995);
+  }
 }
 
 .stage-layer {
@@ -304,15 +314,15 @@ html[data-time="night"] .skyline-lights {
   display: block;
   width: 100%;
   height: 100%;
-  transform-origin: 30% 100%;
-  animation: plant-sway 6.5s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+  animation: plant-sway 5.5s ease-in-out infinite alternate;
 }
 @keyframes plant-sway {
   from {
-    transform: skewX(-1.6deg);
+    transform: skewX(-3deg);
   }
   to {
-    transform: skewX(1.4deg);
+    transform: skewX(2.6deg);
   }
 }
 
@@ -323,7 +333,7 @@ html[data-time="night"] .skyline-lights {
   background: var(--tint);
   opacity: var(--tint-strength);
   mix-blend-mode: soft-light;
-  mask-image: url("/scene/foreground.webp"), url("/scene/plant-left.webp");
+  mask-image: url("/scene/foreground.webp"), url("/scene/plant.webp");
   mask-size:
     100% 100%,
     var(--plant-size);
@@ -365,10 +375,10 @@ html[data-time="night"] .skyline-lights {
   background: radial-gradient(closest-side, rgb(255 236 190 / 0.9), rgb(255 200 130 / 0.35) 45%, transparent);
 }
 .desk-pool {
-  left: 64%;
-  top: 74%;
-  width: 40%;
-  height: 16%;
+  left: 66%;
+  top: 76%;
+  width: 36%;
+  height: 12%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(255 200 130 / 0.38), rgb(255 180 110 / 0.12) 60%, transparent);
 }

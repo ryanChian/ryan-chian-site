@@ -88,3 +88,11 @@ export function safeHref(href: string): string | null {
     return null;
   }
 }
+
+export type Interest = Readonly<{ id: "basketball" | "golf"; title: string; summary: string }>;
+
+/** The jersey opens basketball and the golf clubs open golf. Text is placeholder. */
+export const INTERESTS: readonly Interest[] = Object.freeze([
+  { id: "basketball", title: "Basketball", summary: "A few lines on what basketball means to you: who you watch, how you play." },
+  { id: "golf", title: "Golf", summary: "A few lines on golf: how you got into it, where you like to play." },
+]);

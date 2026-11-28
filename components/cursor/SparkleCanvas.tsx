@@ -10,11 +10,10 @@ export type SparkleCanvasHandle = Readonly<{
 }>;
 
 /** Pointer travel between trail sparkles, in px. */
-const TRAIL_SPACING = 16;
+const TRAIL_SPACING = 11;
 const BURST_COUNT = 12;
 const MAX_PARTICLES = 140;
 const MAX_DPR = 2;
-const OUTLINE = "rgba(53, 33, 113, 0.55)";
 
 function drawStar(ctx: CanvasRenderingContext2D, p: Particle) {
   const fade = 1 - p.age / p.life;
@@ -32,10 +31,10 @@ function drawStar(ctx: CanvasRenderingContext2D, p: Particle) {
   }
   ctx.closePath();
   ctx.fillStyle = p.color;
+  // soft glow instead of an outline, so the trail reads as light
+  ctx.shadowColor = p.color;
+  ctx.shadowBlur = r * 1.6;
   ctx.fill();
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = OUTLINE;
-  ctx.stroke();
   ctx.restore();
 }
 

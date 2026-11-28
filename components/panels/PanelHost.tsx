@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { hotspotForSection, type SectionId } from "@/lib/hotspots";
 import { AboutPanel } from "./AboutPanel";
 import { ContactPanel } from "./ContactPanel";
+import { InterestsPanel } from "./InterestsPanel";
 import { usePanel } from "./PanelContext";
 import { PanelFrame } from "./PanelFrame";
 import { ProjectsPanel } from "./ProjectsPanel";
@@ -13,6 +14,7 @@ import { WritingPanel } from "./WritingPanel";
 const BODIES: Readonly<Record<SectionId, () => React.ReactNode>> = {
   projects: ProjectsPanel,
   writing: WritingPanel,
+  interests: InterestsPanel,
   about: AboutPanel,
   contact: ContactPanel,
 };

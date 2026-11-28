@@ -11,6 +11,42 @@
         ],
         "createdAt": "2026-11-28T01:29:04.016Z",
         "reason": "assistant triage: L208 is the Writing shelf's full-width ledge (.shelf::after), not a one-sided card accent"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "app/styles/type.css"
+        ],
+        "createdAt": "2026-11-28T02:18:28.966Z",
+        "reason": "user brief: hero name in a large, elegant italic serif"
+      },
+      {
+        "rule": "radial-spotlight-glow",
+        "value": "*",
+        "files": [
+          "app/styles/scene.css"
+        ],
+        "createdAt": "2026-11-28T02:18:28.985Z",
+        "reason": "user brief: pendant lamp switches on and glows over the desk at night; the cone is that light"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "app/styles/scene.css"
+        ],
+        "createdAt": "2026-11-28T02:18:29.005Z",
+        "reason": "user brief: the lamp bulb's glow at night"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "app/styles/hotspots.css"
+        ],
+        "createdAt": "2026-11-28T02:18:29.024Z",
+        "reason": "assistant triage: hover light on each object is opacity 0 at rest by design and shows on hover/focus"
       }
     ]
   }

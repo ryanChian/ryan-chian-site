@@ -1,7 +1,9 @@
 import type { Box } from "./stage";
 
-export type SectionId = "projects" | "writing" | "about" | "contact";
-export type HotspotId = "books" | "laptop" | "matcha" | "phone";
+export type SectionId = "projects" | "writing" | "interests" | "about" | "contact";
+export type HotspotId = "jersey" | "golf" | "books" | "laptop" | "matcha" | "phone";
+/** Entries in the Interests panel that an object can open straight to. */
+export type InterestId = "basketball" | "golf";
 export type LabelSide = "above" | "below";
 
 export type Hotspot = Readonly<{
@@ -11,26 +13,31 @@ export type Hotspot = Readonly<{
   object: string;
   /** Section name shown after it. */
   title: string;
-  /** Eyebrow on the panel this object opens. */
+  /** Eyebrow on the panel this object opens. Empty for none. */
   eyebrow: string;
+  /** For Interests: the entry the panel scrolls to. */
+  item?: InterestId;
   /** Clickable zone in foreground pixels. Zones never overlap (see the unit tests). */
   box: Box;
   labelSide: LabelSide;
 }>;
 
 /**
- * The laptop, matcha and phone sit close together on the desk, so their zones are cut to meet without
- * overlapping: the laptop stops where the cup starts, and the cup stops above the phone.
+ * Measured on foreground2.png. The laptop, matcha and phone sit close together on the desk, so their zones are
+ * cut to meet without overlapping: the laptop stops where the cup starts, and the cup stops just above the
+ * phone. The jersey's zone ends above the golf bag's.
  */
 export const HOTSPOTS: readonly Hotspot[] = Object.freeze([
-  Object.freeze({ id: "books", section: "writing", object: "Books", title: "Writing", eyebrow: "From the book stack", box: Object.freeze({ left: 232, top: 728, width: 228, height: 88 }), labelSide: "above" }),
-  Object.freeze({ id: "laptop", section: "projects", object: "Laptop", title: "Projects", eyebrow: "On the laptop", box: Object.freeze({ left: 1346, top: 650, width: 194, height: 128 }), labelSide: "above" }),
-  Object.freeze({ id: "matcha", section: "about", object: "Matcha", title: "About", eyebrow: "Over matcha", box: Object.freeze({ left: 1543, top: 646, width: 62, height: 110 }), labelSide: "above" }),
-  Object.freeze({ id: "phone", section: "contact", object: "Phone", title: "Contact", eyebrow: "On the phone", box: Object.freeze({ left: 1566, top: 758, width: 84, height: 50 }), labelSide: "below" }),
+  Object.freeze({ id: "jersey", section: "interests", object: "Jersey", title: "Interests", eyebrow: "On the wall", item: "basketball", box: Object.freeze({ left: 10, top: 84, width: 120, height: 362 }), labelSide: "below" }),
+  Object.freeze({ id: "golf", section: "interests", object: "Golf clubs", title: "Interests", eyebrow: "On the wall", item: "golf", box: Object.freeze({ left: 50, top: 470, width: 132, height: 346 }), labelSide: "below" }),
+  Object.freeze({ id: "books", section: "writing", object: "Books", title: "Writing", eyebrow: "From the book stack", box: Object.freeze({ left: 266, top: 738, width: 194, height: 80 }), labelSide: "above" }),
+  Object.freeze({ id: "laptop", section: "projects", object: "Laptop", title: "Projects", eyebrow: "On the laptop", box: Object.freeze({ left: 1344, top: 652, width: 198, height: 126 }), labelSide: "above" }),
+  Object.freeze({ id: "matcha", section: "about", object: "Matcha", title: "About", eyebrow: "", box: Object.freeze({ left: 1544, top: 656, width: 62, height: 106 }), labelSide: "above" }),
+  Object.freeze({ id: "phone", section: "contact", object: "Phone", title: "Contact", eyebrow: "On the phone", box: Object.freeze({ left: 1568, top: 764, width: 84, height: 49 }), labelSide: "below" }),
 ] satisfies Hotspot[]);
 
 /** Order of the section links in the nav. */
-export const NAV_ORDER: readonly SectionId[] = Object.freeze(["projects", "writing", "about", "contact"]);
+export const NAV_ORDER: readonly SectionId[] = Object.freeze(["projects", "writing", "interests", "about", "contact"]);
 
 export function getHotspot(id: HotspotId): Hotspot {
   const found = HOTSPOTS.find((h) => h.id === id);
@@ -52,11 +59,13 @@ export type LabelRequest = Readonly<{
   side: LabelSide;
   width: number;
   height: number;
+  /** The object's opposite edge, used if an "above" label would leave the top of the screen. */
+  flipY?: number;
 }>;
 
 export type PlacedLabel = Readonly<{ id: HotspotId; left: number; top: number; width: number; height: number; side: LabelSide; tailX: number }>;
 
-export type LabelBounds = Readonly<{ minX: number; maxX: number; gap: number }>;
+export type LabelBounds = Readonly<{ minX: number; maxX: number; gap: number; /** Top of the screen; omit for no limit. */ minY?: number }>;
 
 /** The tail keeps this far from a label's rounded ends. */
 const TAIL_INSET = 12;
@@ -73,7 +82,12 @@ const coversAnchor = (r: LabelRequest, left: number) => r.anchorX >= left + TAIL
 
 function initial(r: LabelRequest, b: LabelBounds): PlacedLabel {
   const left = Math.min(Math.max(r.anchorX - r.width / 2, b.minX), b.maxX - r.width);
-  const top = r.side === "above" ? r.anchorY - b.gap - r.height : r.anchorY + b.gap;
+  const aboveTop = r.anchorY - b.gap - r.height;
+  // an object near the top of a cropped screen gets its label underneath instead
+  if (r.side === "above" && b.minY !== undefined && aboveTop < b.minY && r.flipY !== undefined) {
+    return { id: r.id, left, top: r.flipY + b.gap, width: r.width, height: r.height, side: "below", tailX: 0 };
+  }
+  const top = r.side === "above" ? aboveTop : r.anchorY + b.gap;
   return { id: r.id, left, top, width: r.width, height: r.height, side: r.side, tailX: 0 };
 }
 

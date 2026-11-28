@@ -9,11 +9,26 @@ const overlaps = (a: Rect, b: Rect, gap = 0) =>
 describe("hotspots", () => {
   test("map each object to its section", () => {
     expect(HOTSPOTS.map((h) => [h.id, h.section])).toEqual([
+      ["jersey", "interests"],
+      ["golf", "interests"],
       ["books", "writing"],
       ["laptop", "projects"],
       ["matcha", "about"],
       ["phone", "contact"],
     ]);
+  });
+  test("the jersey and the golf clubs open Interests at their own item", () => {
+    expect(getHotspot("jersey").item).toBe("basketball");
+    expect(getHotspot("golf").item).toBe("golf");
+    expect(getHotspot("laptop").item).toBeUndefined();
+  });
+  test("labels read object · section", () => {
+    expect(HOTSPOTS.map((h) => `${h.object} · ${h.title}`)).toContain("Golf clubs · Interests");
+    expect(HOTSPOTS.map((h) => `${h.object} · ${h.title}`)).toContain("Jersey · Interests");
+  });
+  test("About has no eyebrow; the other panels keep theirs", () => {
+    expect(hotspotForSection("about").eyebrow).toBe("");
+    expect(hotspotForSection("projects").eyebrow).toBe("On the laptop");
   });
   test("sit inside the painting", () => {
     for (const h of HOTSPOTS) {
@@ -41,7 +56,7 @@ describe("hotspots", () => {
 
 /** Builds label requests for the three desk objects at a given stage scale and stage offset, like the page does. */
 function deskRequests(scale: number, offsetX: number): LabelRequest[] {
-  return HOTSPOTS.filter((h) => h.id !== "books").map((h) => ({
+  return HOTSPOTS.filter((h) => ["laptop", "matcha", "phone"].includes(h.id)).map((h) => ({
     id: h.id,
     anchorX: offsetX + (h.box.left + h.box.width / 2) * scale,
     anchorY: (h.labelSide === "above" ? h.box.top : h.box.top + h.box.height) * scale,
@@ -101,6 +116,28 @@ describe("placeLabels", () => {
     expect(() => placeLabels(input, { minX: 0, maxX: 1000, gap: 8 })).not.toThrow();
   });
 
+  test("a label that would leave the top of the screen flips below its object", () => {
+    const [p] = placeLabels([{ id: "jersey", anchorX: 500, anchorY: 20, side: "above", width: 100, height: 30, flipY: 400 }], { minX: 0, maxX: 1000, minY: 0, gap: 8 });
+    expect(p.side).toBe("below");
+    expect(p.top).toBe(408);
+  });
+
+  test("all six labels stay apart and on screen on a wide desktop", () => {
+    const scale = 1454 / FOREGROUND.width;
+    const requests = HOTSPOTS.map((h) => ({
+      id: h.id,
+      anchorX: (h.box.left + h.box.width / 2) * scale,
+      anchorY: (h.labelSide === "above" ? h.box.top : h.box.top + h.box.height) * scale,
+      flipY: (h.labelSide === "above" ? h.box.top + h.box.height : h.box.top) * scale,
+      side: h.labelSide,
+      width: h.id === "golf" ? 170 : 150,
+      height: 40,
+    }));
+    const placed = placeLabels(requests, { minX: 12, maxX: 1454 - 12, minY: 0, gap: 10 });
+    for (const a of placed) for (const b of placed) if (a !== b) expect(overlaps(a, b)).toBe(false);
+    for (const p of placed) expect(p.top).toBeGreaterThanOrEqual(0);
+  });
+
   test("rejects a screen too narrow for any label", () => {
     expect(() => placeLabels([{ id: "laptop", anchorX: 5, anchorY: 300, side: "above", width: 100, height: 30 }], { minX: 0, maxX: 50, gap: 8 })).toThrow(RangeError);
   });
@@ -110,6 +147,7 @@ describe("hotspotForSection", () => {
   test("finds the object that opens each section", () => {
     expect(hotspotForSection("projects").id).toBe("laptop");
     expect(hotspotForSection("contact").id).toBe("phone");
+    expect(hotspotForSection("interests").id).toBe("jersey");
   });
   test("throws for a section nothing opens", () => {
     // @ts-expect-error invalid id on purpose
@@ -119,7 +157,7 @@ describe("hotspotForSection", () => {
 
 describe("NAV_ORDER", () => {
   test("lists every section once, projects first", () => {
-    expect(NAV_ORDER).toEqual(["projects", "writing", "about", "contact"]);
-    expect([...NAV_ORDER].sort()).toEqual(HOTSPOTS.map((h) => h.section).sort());
+    expect(NAV_ORDER).toEqual(["projects", "writing", "interests", "about", "contact"]);
+    expect([...NAV_ORDER].sort()).toEqual([...new Set(HOTSPOTS.map((h) => h.section))].sort());
   });
 });

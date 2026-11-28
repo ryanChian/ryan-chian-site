@@ -21,11 +21,11 @@ export function skylineBox(painting: Painting): Box {
   return { left: (1 - SKYLINE_SCALE) / 2, top: HORIZON - painting.horizon * height, width: SKYLINE_SCALE, height };
 }
 
-/** Upper half of the left plant, lifted into its own layer so it can sway. Must match scripts/build-scene.mjs. */
-export const PLANT_LEFT: Box = Object.freeze({ left: 0, top: 340, width: 200, height: 338 });
+/** Leaves of the cabinet plant over open window, lifted into their own layer so they sway. Matches scripts/build-scene.mjs. */
+export const PLANT: Box = Object.freeze({ left: 174, top: 640, width: 110, height: 70 });
 
 /** Pendant lamp bulb, in foreground pixels. */
-export const LAMP_BULB = Object.freeze({ x: 1568, y: 250 });
+export const LAMP_BULB = Object.freeze({ x: 1568, y: 238 });
 
 /** Converts a box in foreground pixels to CSS percentages of the stage. */
 export function toStagePercent(box: Box): Readonly<{ left: string; top: string; width: string; height: string }> {

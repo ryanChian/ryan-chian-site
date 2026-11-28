@@ -38,9 +38,10 @@
 
 .hero {
   position: fixed;
-  left: clamp(20px, 8.5vw, 150px);
-  /* high enough that the subtitle stays over the deep sky, above where the painting begins */
-  top: clamp(80px, 11vh, 170px);
+  /* inside the window, clear of the jersey and the wall on the left */
+  left: clamp(20px, 12.5vw, 260px);
+  /* just inside the window's top edge (which drops on screens taller than the room), and never under the nav */
+  top: max(80px, 11vh, calc(var(--stage-top) + var(--sh) * 0.035));
   z-index: 10;
   max-width: min(46rem, 60vw);
   pointer-events: none;
@@ -80,5 +81,130 @@
   }
   .hero-title {
     font-size: clamp(2.9rem, 14vw, 4.4rem);
+  }
+}
+
+/* Letters flipping on X need their own 3D space so the blur and rotation read as depth. */
+.kinetic-enter {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+/* Typing caret: one per letter, each lit only while its letter is the newest (see TypeCaret). */
+.type-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  opacity: 0;
+  animation: caret-step var(--caret-step) steps(1, end) var(--caret-start) forwards;
+}
+.type-caret::after {
+  content: "";
+  position: absolute;
+  left: 0.06em;
+  bottom: -0.2em;
+  width: max(2px, 0.08em);
+  height: 1.1em;
+  background: currentColor;
+}
+.type-caret--last {
+  animation: caret-last var(--caret-linger) linear var(--caret-start) forwards;
+}
+@keyframes caret-step {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* the last caret blinks a few times, then fades out */
+@keyframes caret-last {
+  0%,
+  20%,
+  45%,
+  70% {
+    opacity: 1;
+  }
+  10%,
+  33%,
+  58% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .type-caret {
+    display: none;
+  }
+}
+
+/* ---------- Room hint ---------- */
+
+/* Desktop: bottom centre, over the wall below the window, clear of every object. */
+.room-hint {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(18px, 3.4vh, 34px);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font: italic 400 19px/1 var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--cream);
+  text-shadow: 0 1px 10px rgb(20 16 56 / 0.55);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.room-hint-text {
+  animation: hint-breathe 4.2s ease-in-out infinite;
+}
+.room-hint-star {
+  color: var(--sparkle-0);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--sparkle-0) 80%, transparent));
+  animation: hint-twinkle 4.2s ease-in-out infinite;
+}
+@keyframes hint-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes hint-twinkle {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(45deg);
+  }
+}
+.room-hint-verb--touch {
+  display: none;
+}
+@media (hover: none) {
+  .room-hint-verb--fine {
+    display: none;
+  }
+  .room-hint-verb--touch {
+    display: inline;
+  }
+}
+/* Phones: the bottom is the nav bar and the phone's label, so the hint follows the subtitle instead. */
+@media (orientation: portrait) and (max-width: 599px) {
+  .room-hint {
+    position: static;
+    translate: none;
+    margin-top: 16px;
+    font-size: 16px;
   }
 }

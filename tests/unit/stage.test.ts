@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FOREGROUND, HORIZON, PLANT_LEFT, SKYLINE_SCALE, skylineBox, toStagePercent, zoomShift } from "@/lib/stage";
+import { FOREGROUND, HORIZON, PLANT, SKYLINE_SCALE, skylineBox, toStagePercent, zoomShift } from "@/lib/stage";
 import { SCENES } from "@/lib/scenes";
 
 describe("skylineBox", () => {
@@ -30,8 +30,8 @@ describe("toStagePercent", () => {
     expect(box).toEqual({ left: "50.000%", top: "50.000%", width: "10.000%", height: "10.000%" });
   });
   test("places the plant inside the painting", () => {
-    expect(PLANT_LEFT.left + PLANT_LEFT.width).toBeLessThanOrEqual(FOREGROUND.width);
-    expect(PLANT_LEFT.top + PLANT_LEFT.height).toBeLessThanOrEqual(FOREGROUND.height);
+    expect(PLANT.left + PLANT.width).toBeLessThanOrEqual(FOREGROUND.width);
+    expect(PLANT.top + PLANT.height).toBeLessThanOrEqual(FOREGROUND.height);
   });
 });
 

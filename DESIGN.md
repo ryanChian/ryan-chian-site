@@ -110,7 +110,7 @@ components:
 
 **Creative North Star: "Evening on the Balcony"**
 
-The whole site is one room: a balcony workspace with a desk, a laptop, a cup of matcha, a phone and a stack of books, looking out over the bay at the San Francisco skyline. Ryan's illustrations are the room. The code's job is to make it feel lived in: the water moves, the light changes, and the objects on the desk are how you find your way around. There is no page to scroll. Visitors explore the room, or use the small pill nav if they're in a hurry.
+The whole site is one room: a workspace with a desk, a laptop, a cup of matcha and a phone, a framed Curry jersey and a golf bag on the wall, a book stack on the cabinet, looking out through a wide window over the bay at the San Francisco skyline. Ryan's illustrations are the room. The code's job is to make it feel lived in: the water moves, the light changes, and the objects on the desk are how you find your way around. There is no page to scroll. Visitors explore the room, or use the small pill nav if they're in a hurry.
 
 The room follows the visitor's clock. Mornings show the sunrise painting, afternoons and early evenings the sunset, and after 6pm the night, with the pendant lamp switched on over the desk. Everything that changes with the time (sky, water, cursor colors, the color wash on the balcony) crossfades over 1.6s. Nothing cuts.
 
@@ -167,17 +167,18 @@ Each scene also carries its own `glint` (sun or moon reflection), `ripple` (wave
 - **Label** (Figtree 500, 12px, 0.14em, uppercase): panel eyebrows ("ON THE LAPTOP"), contact labels.
 
 ### Named Rules
-**The Kinetic Name Rule.** Text set with `KineticText` rises in letter by letter, then a slow sine wave runs through it, letters within 140px of the pointer lift slightly, and a hovered letter lifts further. A visually hidden copy carries the text for screen readers.
+**The Kinetic Name Rule.** On load the name flips in letter by letter on the X axis, sharpening from a blur, then the subtitle types in behind a caret that fades once it's done. Panel titles rise in. After any entrance a slow sine wave runs through the letters, letters within 140px of the pointer lift slightly, and a hovered letter lifts further. A visually hidden copy carries the text for screen readers.
 
 ## Layout
 
 The scene is laid out on a **stage** with the foreground painting's proportions (1672 × 941). Every layer is placed in percent of the stage, so the skyline, water, lamp and clickable objects stay registered at any size. `--sw` (stage width) and `--sh` live on `.scene`.
 
-- **Landscape:** the stage is 102vw wide, anchored bottom-right. If filling the height would crop no more than 10% off the left, it fills the height instead, so the books stay in view. Any space above shows sky, and the roof overhang continues upward (`roof.webp`, generated from the painting's top row along the beam's slope).
+- **Landscape:** the stage is 101vw wide and centred, never cropped sideways, because clickable objects sit at both edges (jersey and golf bag left, phone right). Extra height shows more room above: `roof.webp` continues the wall straight up and the ceiling along its slope. `--sw`, `--sh` and `--stage-top` live on `:root`.
 - **Portrait:** the stage fills the height and is anchored right, so the screen crops around the desk, laptop, matcha and phone. The books are off screen, and the bottom nav covers Writing.
 - **Skyline:** drawn 110% of stage width; every painting's waterline lands on the same line, 67.2% down the stage.
-- **Hero:** fixed top left (`clamp(20px, 8.5vw, 150px)`, `clamp(80px, 11vh, 170px)`), high enough that the subtitle stays over the deep sky; on phones 20px / 72px and at most 52vw wide, clear of the lamp.
-- **Chrome:** nav top right with an 18px top offset. On phones under 760px the section links become a bar at the bottom.
+- **Hero:** inside the window, clear of the jersey: left `clamp(20px, 12.5vw, 260px)`, top `max(80px, 11vh, stage top + 3.5% of the room)`, so on tall screens it drops with the window. Phones: 20px / 72px, at most 52vw wide, clear of the lamp.
+- **Room hint:** "Click around the room to explore" (Tap on touch screens), bottom centre over the wall below the window; on phones it follows the subtitle because the bottom holds the nav bar and the phone's label.
+- **Chrome:** nav top right with an 18px top offset. On phones under 760px the section links become a full-width bar at the bottom.
 - **Panels:** centered, max 1000px, `clamp(16px, 6vh, 72px)` from the top; 12px from the edges on phones.
 
 ## Elevation & Depth
@@ -196,10 +197,10 @@ Round and soft. Pills (999px) for nav, toggles, tags and the back button; 12px f
 ## Components
 
 ### Pill nav
-Glass: `rgb(26 22 72 / 0.42)`, 1px cream border at 22%, `backdrop-filter: blur(14px) saturate(1.2)`. Section buttons are 36px tall text pills (40px on phones). The time toggle (Auto, sunrise, sunset, moon) uses `aria-pressed`. A pressed toggle turns cream with night-ink text. In Auto, the painting the clock picked shows a small dot. The nav fades out while a panel is open.
+Glass: `rgb(26 22 72 / 0.42)`, 1px cream border at 22%, `backdrop-filter: blur(14px) saturate(1.2)`, 6px padding. Section names (Projects, Writing, Interests, About, Contact) are set in the hero's Instrument Serif italic at 22px in 46px pills (17px and 44px on phones). The time toggle uses 46px buttons with 22px icons; "Auto" is IBM Plex Mono 12px uppercase with 0.12em tracking, like the subtitle. Toggles use `aria-pressed`. A pressed toggle turns cream with night-ink text. In Auto, the painting the clock picked shows a small dot. The nav fades out while a panel is open.
 
 ### Clickable objects
-Real `<button>`s laid over the laptop, matcha, phone and books, cut so they never overlap and are at least 44px on the smallest stage. Hover or focus brightens a feathered crop of the painting (`brightness(1.32) saturate(1.12)`, radial mask) over a soft halo in `--sparkle-0`. On touch screens the labels stay up. On a first visit with a mouse, all labels show for 3.6s after a 3.2s delay.
+Real `<button>`s over the jersey and golf clubs (Interests, opening at basketball or golf), books (Writing), laptop (Projects), matcha (About) and phone (Contact), measured on `foreground2.png` and cut so they never overlap and are at least 44px on the smallest stage. Hover or focus brightens a feathered crop of the painting (`brightness(1.32) saturate(1.12)`, radial mask) over a soft halo in `--sparkle-0`. On touch screens the labels stay up. On a first visit with a mouse, all labels show for 3.6s after a 3.2s delay.
 
 ### Hover labels
 Cream paper, "Laptop · Projects" with the object name in serif italic. `lib/hotspots.ts` `placeLabels` keeps them on screen and apart: centered first, nudged sideways while each still sits over its object, otherwise stepped further from it.
@@ -208,10 +209,11 @@ Cream paper, "Laptop · Projects" with the object name in serif italic. `lib/hot
 Clicking an object (or a nav link) scales the room 1.45× toward that object over 0.85s and drifts it toward the center, clamped so the room's edge never shows. The panel is a native modal `<dialog>` over a scrim (`rgb(12 10 40 / 0.5)`, blur 10px). It rises in after 0.34s. Esc, the back button or a click outside goes back, and focus returns to the opener. Each panel has an uppercase eyebrow, a kinetic italic title and "← Back to the room [Esc]".
 - **Projects:** alternating two-column entries: meta line, title, one-liner, description, tags, 16:10 image frame.
 - **Writing:** colored spines on a shelf with a 10px ledge (#40368F, 3px radius), one blank spine for the next post, then a list of title, date and summary.
-- **About / Contact:** a short prose column, and label/value rows.
+- **Interests:** basketball and golf entries; the object that opened it scrolls its entry into view and tints its title.
+- **About / Contact:** a short prose column (About has no eyebrow), and label/value rows.
 
 ### Cursor
-A glowing dot plus a spring-lagged ring, a sparkle trail and a click burst, all in the current `--sparkle-*` colors. It snaps to and wraps buttons and objects (up to 150px). It is a `popover="manual"` layer so it stays above the open dialog. Mouse only.
+A small glowing four-point star in `--sparkle-*` colours that turns slowly and sits exactly on the pointer, trailing tiny soft sparkles. Over a clickable object a 108px ring opens with the object's name inside in serif italic; over buttons and links the ring snaps to them magnetically (up to 150px); a click throws a small burst. The system cursor is hidden on every element as soon as the cursor mounts, on mouse and trackpad only. Reduced motion keeps the star and ring but drops the trail and burst. The layer is a `popover="manual"` so it stays above the open dialog.
 
 ## Do's and Don'ts
 

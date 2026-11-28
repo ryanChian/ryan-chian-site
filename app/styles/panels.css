@@ -345,3 +345,36 @@ a.spine:hover {
     gap: 4px;
   }
 }
+
+/* ---------- Interests ---------- */
+
+.interests {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.interest {
+  padding: clamp(24px, 4vw, 40px) 0;
+  border-bottom: 1px solid var(--panel-rule);
+  scroll-margin-top: 24px;
+}
+.interest:last-child {
+  border-bottom: 0;
+}
+.interest-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  line-height: 1.02;
+}
+.interest-summary {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--panel-muted);
+}
+.interest[data-current="true"] .interest-title {
+  color: var(--sparkle-0);
+}

@@ -1,6 +1,7 @@
 import { KineticText } from "@/components/type/KineticText";
 
 type PanelFrameProps = Readonly<{
+  /** Small line above the title; empty for none. */
   eyebrow: string;
   title: string;
   onBack: () => void;
@@ -13,7 +14,7 @@ export function PanelFrame({ eyebrow, title, onBack, children }: PanelFrameProps
     <>
       <header className="panel-head">
         <div>
-          <p className="panel-eyebrow">{eyebrow}</p>
+          {eyebrow && <p className="panel-eyebrow">{eyebrow}</p>}
           <KineticText as="h2" id="panel-title" className="panel-title" text={title} delay={0.38} stagger={0.045} reach={0} />
         </div>
         <button type="button" className="panel-back" data-cursor="link" onClick={onBack} autoFocus>

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { SCENES, type Scene } from "@/lib/scenes";
 import { timeFromDataset, type TimeId } from "@/lib/time-of-day";
-import { buildStrokes, strokeAt, stepWeights, type Stroke, type Weights } from "@/lib/water";
+import { SWELL_DEPTHS, buildStrokes, columnSway, strokeAt, stepWeights, swellOffset, type Stroke, type Weights } from "@/lib/water";
 import { useMotionPrefs } from "@/components/motion/MotionPrefs";
 
 const STROKES = buildStrokes(20261127);
@@ -25,10 +25,28 @@ function dash(ctx: Ctx, x: number, y: number, len: number, thick: number) {
   ctx.fill();
 }
 
+/** Long, faint swell lines rolling across the whole bay. */
+function drawSwell(ctx: Ctx, t: number, w: number, h: number, scene: Scene, weight: number) {
+  const SAMPLES = 48;
+  ctx.strokeStyle = scene.ripple;
+  for (const depth of SWELL_DEPTHS) {
+    ctx.globalAlpha = weight * (0.07 + depth * 0.13);
+    ctx.lineWidth = 0.8 + depth * 1.4;
+    ctx.beginPath();
+    for (let k = 0; k <= SAMPLES; k++) {
+      const x = k / SAMPLES;
+      const y = depth * h + swellOffset(x, depth, t);
+      if (k === 0) ctx.moveTo(x * w, y);
+      else ctx.lineTo(x * w, y);
+    }
+    ctx.stroke();
+  }
+}
+
 function drawOpen(ctx: Ctx, s: Stroke, t: number, w: number, h: number, scene: Scene, weight: number) {
   const f = strokeAt(s, t);
   const depth = s.depth;
-  ctx.globalAlpha = weight * f.alpha * (0.1 + 0.32 * depth);
+  ctx.globalAlpha = weight * f.alpha * (0.16 + 0.4 * depth);
   ctx.fillStyle = scene.ripple;
   const len = s.length * w * (0.35 + depth * 1.5) * f.stretch;
   dash(ctx, f.x * w, depth * h + f.lift * (0.6 + depth * 2.6), len, 0.8 + depth * 2);
@@ -39,11 +57,19 @@ function drawColumn(ctx: Ctx, s: Stroke, t: number, w: number, h: number, scene:
   const depth = s.depth;
   const { isMoon } = scene.light;
   const half = w * (isMoon ? 0.004 + 0.016 * depth : 0.008 + 0.034 * depth);
-  const x = scene.light.x * w + (f.x * 2 - 1) * half;
-  ctx.globalAlpha = weight * f.alpha * (isMoon ? 0.75 : 0.9) * (1 - depth * 0.6);
+  const x = (scene.light.x + columnSway(t)) * w + (f.x * 2 - 1) * half;
+  ctx.globalAlpha = weight * f.alpha * (isMoon ? 0.8 : 0.95) * (1 - depth * 0.55);
   ctx.fillStyle = scene.glint;
   const len = s.length * w * (isMoon ? 0.7 : 1.1) * (0.5 + depth * 1.2) * f.stretch;
-  dash(ctx, x, depth * h + f.lift * (0.5 + depth * 2), len, 1 + depth * 2.2);
+  const y = depth * h + f.lift * (0.5 + depth * 2);
+  dash(ctx, x, y, len, 1 + depth * 2.2);
+  // now and then a stroke catches the light and glints
+  if (f.alpha > 0.93 && depth < 0.6) {
+    ctx.globalAlpha = weight * (f.alpha - 0.93) * 10;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.4 + depth * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function drawCity(ctx: Ctx, s: Stroke, t: number, w: number, h: number, weight: number, index: number) {
@@ -55,6 +81,7 @@ function drawCity(ctx: Ctx, s: Stroke, t: number, w: number, h: number, weight: 
 }
 
 function drawScene(ctx: Ctx, scene: Scene, weight: number, t: number, w: number, h: number) {
+  drawSwell(ctx, t, w, h, scene, weight);
   STROKES.forEach((s, i) => {
     if (s.lane === "open") drawOpen(ctx, s, t, w, h, scene, weight);
     else if (s.lane === "column") drawColumn(ctx, s, t, w, h, scene, weight);

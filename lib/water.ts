@@ -31,7 +31,7 @@ export type Stroke = Readonly<{ x: number; depth: number; length: number; speed:
 
 const ROWS = 30;
 const OPEN_PER_ROW = 7;
-const COLUMN_PER_ROW = 4;
+const COLUMN_PER_ROW = 6;
 const CITY_ROWS = 12;
 const CITY_PER_ROW = 9;
 
@@ -89,4 +89,21 @@ export function stepWeights(current: Weights, target: TimeId, dt: number, second
   };
   const total = next.sunrise + next.sunset + next.night;
   return { sunrise: next.sunrise / total, sunset: next.sunset / total, night: next.night / total };
+}
+
+/** Rows of slow swell lines across the bay, as depths from the horizon. */
+export const SWELL_DEPTHS: readonly number[] = Object.freeze([0.06, 0.13, 0.22, 0.33, 0.46, 0.6, 0.76, 0.93]);
+
+/**
+ * Vertical offset (px) of a swell line at a point across the bay (0 to 1) and time t: two slow sine waves
+ * travelling at different speeds, bigger closer to the balcony.
+ */
+export function swellOffset(x: number, depth: number, t: number): number {
+  const amplitude = 0.8 + depth * 3.4;
+  return amplitude * (Math.sin(x * 9 + t * 0.55 + depth * 7) * 0.65 + Math.sin(x * 23 - t * 0.9 + depth * 3) * 0.35);
+}
+
+/** Sideways drift (fraction of the bay) of the whole sun or moon reflection, so it wavers instead of sitting still. */
+export function columnSway(t: number): number {
+  return Math.sin(t * 0.37) * 0.0035 + Math.sin(t * 0.91) * 0.0015;
 }

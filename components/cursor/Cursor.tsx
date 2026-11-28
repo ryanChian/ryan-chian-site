@@ -10,133 +10,135 @@ import { usePanel } from "@/components/panels/PanelContext";
 import { usePointer } from "@/components/pointer/PointerProvider";
 import { SparkleCanvas, type SparkleCanvasHandle } from "./SparkleCanvas";
 
-type CursorMode = "default" | "link" | "card";
+/** star: the resting cursor. link: the ring snaps to a button or link. object: the ring opens around a clickable object, with its name. */
+type CursorMode = "star" | "link" | "object";
 
-const RING_SIZE = 34;
-const CARD_SIZE = 92;
-const LINK_PADDING = 16;
+const OBJECT_RING = 108;
+const LINK_PADDING = 14;
 const LINK_MAX = 150;
 const MAGNET = 0.25;
-const RING_SPRING = { stiffness: 210, damping: 22, mass: 0.7 } as const;
-const SIZE_SPRING = { stiffness: 300, damping: 24 } as const;
+const RING_SPRING = { stiffness: 380, damping: 30, mass: 0.6 } as const;
+const SIZE_SPRING = { stiffness: 320, damping: 26 } as const;
 
-function readTarget(target: EventTarget | null): Readonly<{ mode: CursorMode; el: HTMLElement | null; label: string }> {
-  const el = target instanceof Element ? (target.closest("[data-cursor]") as HTMLElement | null) : null;
-  const raw = el?.dataset.cursor;
-  const mode: CursorMode = raw === "link" || raw === "card" ? raw : "default";
-  return { mode, el, label: el?.dataset.cursorLabel ?? "view" };
+type Target = Readonly<{ mode: CursorMode; el: HTMLElement | null; label: string }>;
+
+function readTarget(target: EventTarget | null): Target {
+  const el = target instanceof Element ? target.closest<HTMLElement>("[data-cursor], a[href], button, [role='button']") : null;
+  if (!el) return { mode: "star", el: null, label: "" };
+  if (el.dataset.cursor === "object") return { mode: "object", el, label: el.dataset.cursorLabel ?? "" };
+  return { mode: "link", el, label: "" };
 }
 
-function currentPalette(): readonly string[] {
-  return getScene(timeFromDataset(document.documentElement.dataset.time)).sparkle;
-}
+const palette = () => getScene(timeFromDataset(document.documentElement.dataset.time)).sparkle;
 
-/** Glowing dot, lagging ring, sparkle trail. Snaps to links, opens up over cards, bursts on click. Mouse only. */
+/**
+ * A small glowing star in the time of day's colors, trailing tiny sparkles. Over a clickable object it opens
+ * into a ring with the object's name; over buttons and links the ring snaps to them; a click throws a small
+ * burst. Mouse and trackpad only. With reduced motion the star and ring stay, without the trail and burst.
+ */
 export function Cursor() {
   const { isFinePointer, x, y } = usePointer();
   const { isMotionOn } = useMotionPrefs();
-  const isEnabled = isFinePointer && isMotionOn;
+  const { open } = usePanel();
 
   const ringX = useSpring(0, RING_SPRING);
   const ringY = useSpring(0, RING_SPRING);
-  const size = useSpring(RING_SIZE, SIZE_SPRING);
-  const [mode, setMode] = useState<CursorMode>("default");
-  const [label, setLabel] = useState("view");
+  const size = useSpring(0, SIZE_SPRING);
+  const [mode, setMode] = useState<CursorMode>("star");
+  const [label, setLabel] = useState("");
   const [isPressed, setIsPressed] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const modeRef = useRef<CursorMode>("default");
+  const modeRef = useRef<CursorMode>("star");
   const sparkles = useRef<SparkleCanvasHandle>(null);
   const layerRef = useRef<HTMLDivElement>(null);
-  const { open } = usePanel();
+  // read in the pointer handlers, so toggling motion doesn't tear the cursor down and hide it
+  const isMotionOnRef = useRef(isMotionOn);
+  useEffect(() => {
+    isMotionOnRef.current = isMotionOn;
+  }, [isMotionOn]);
 
   // The panel is a modal dialog in the browser's top layer. The cursor is a manual popover so it can sit
   // in the top layer too; re-showing it after the dialog opens puts it back on top.
   useEffect(() => {
     const layer = layerRef.current;
     if (!layer || typeof layer.showPopover !== "function") return;
-    // first show on mount; afterwards only when a panel opens, to get back above the dialog
     if (open === null && layer.matches(":popover-open")) return;
     const frame = requestAnimationFrame(() => {
       if (layer.matches(":popover-open")) layer.hidePopover();
       layer.showPopover();
     });
     return () => cancelAnimationFrame(frame);
-  }, [open, isEnabled]);
+  }, [open, isFinePointer]);
 
   useEffect(() => {
-    if (!isEnabled) return;
+    if (!isFinePointer) return;
     const root = document.documentElement;
-    let hasShown = false;
+    // hide the system cursor as soon as ours exists, not on the first move
+    root.classList.add("has-custom-cursor");
     const isMouse = (e: PointerEvent) => e.pointerType === "mouse" || e.pointerType === "pen";
 
     const onMove = (e: PointerEvent) => {
       if (!isMouse(e)) return;
-      if (!hasShown) {
-        // first move: hide the native cursor only now, and start the ring where the pointer is
-        hasShown = true;
-        root.classList.add("has-custom-cursor");
-        ringX.jump(e.clientX);
-        ringY.jump(e.clientY);
-      }
       setIsVisible(true);
-      const { mode: next, el, label: nextLabel } = readTarget(e.target);
-      if (next !== modeRef.current) {
-        modeRef.current = next;
-        setMode(next);
+      const target = readTarget(e.target);
+      if (target.mode !== modeRef.current) {
+        modeRef.current = target.mode;
+        setMode(target.mode);
       }
-      if (next === "card") setLabel(nextLabel);
+      if (target.mode === "object") setLabel(target.label);
       const point = { x: e.clientX, y: e.clientY };
-      sparkles.current?.trail(point, currentPalette());
-      if (next === "link" && el) {
-        const r = el.getBoundingClientRect();
-        const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        const pull = magnetPull(point, center, MAGNET);
-        ringX.set(center.x + pull.x);
-        ringY.set(center.y + pull.y);
+      if (isMotionOnRef.current) sparkles.current?.trail(point, palette());
+      if (target.mode === "link" && target.el) {
+        const r = target.el.getBoundingClientRect();
+        const centre = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        const pull = magnetPull(point, centre, MAGNET);
+        ringX.set(centre.x + pull.x);
+        ringY.set(centre.y + pull.y);
         size.set(Math.min(Math.max(r.width, r.height) + LINK_PADDING, LINK_MAX));
         return;
       }
       ringX.set(point.x);
       ringY.set(point.y);
-      size.set(next === "card" ? CARD_SIZE : RING_SIZE);
+      size.set(target.mode === "object" ? OBJECT_RING : 0);
     };
     const onDown = (e: PointerEvent) => {
       if (!isMouse(e)) return;
       setIsPressed(true);
-      sparkles.current?.burst({ x: e.clientX, y: e.clientY }, currentPalette());
+      if (isMotionOnRef.current) sparkles.current?.burst({ x: e.clientX, y: e.clientY }, palette());
     };
     const onUp = () => setIsPressed(false);
-    const onLeave = () => {
-      setIsVisible(false);
-      hasShown = false;
-    };
+    const onLeave = () => setIsVisible(false);
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
     window.addEventListener("pointercancel", onUp, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onLeave);
+    root.addEventListener("pointerleave", onLeave);
     return () => {
       root.classList.remove("has-custom-cursor");
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      root.removeEventListener("pointerleave", onLeave);
       setIsVisible(false);
       setIsPressed(false);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, [isEnabled, ringX, ringY, size]);
+  }, [isFinePointer, ringX, ringY, size]);
 
-  if (!isEnabled) return null;
+  if (!isFinePointer) return null;
 
   return (
     <div ref={layerRef} popover="manual" className="cursor-layer" aria-hidden="true" data-visible={isVisible} data-mode={mode}>
       <SparkleCanvas ref={sparkles} />
-      <motion.div className="cursor-ring" style={{ x: ringX, y: ringY, width: size, height: size }} animate={{ scale: isPressed ? 0.8 : 1 }} transition={{ type: "spring", stiffness: 500, damping: 22 }}>
+      <motion.div className="cursor-ring" style={{ x: ringX, y: ringY, width: size, height: size }}>
         <span className="cursor-label">{label}</span>
       </motion.div>
-      <motion.div className="cursor-dot" style={{ x, y }} />
+      <motion.div className="cursor-star" style={{ x, y }} animate={{ scale: isPressed ? 0.7 : 1 }} transition={{ type: "spring", stiffness: 600, damping: 24 }}>
+        <svg viewBox="0 0 20 20" width="18" height="18">
+          <path className="cursor-star-shape anim" d="M10 0.5 C10.9 7 13 9.1 19.5 10 C13 10.9 10.9 13 10 19.5 C9.1 13 7 10.9 0.5 10 C7 9.1 9.1 7 10 0.5 Z" />
+        </svg>
+      </motion.div>
     </div>
   );
 }

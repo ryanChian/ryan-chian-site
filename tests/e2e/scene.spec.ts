@@ -30,9 +30,10 @@ test.describe("scene", () => {
     await expect(page.locator(".hero-subtitle .sr-only")).toHaveText("Artificial Intelligence for Business @ USC Marshall & Viterbi");
   });
 
-  test("paints the skyline behind the balcony", async ({ page }) => {
+  test("paints the skyline behind the balcony", async ({ page, isMobile }) => {
     await page.goto("/");
-    for (const src of ["/scene/foreground.webp", "/scene/roof.webp"]) {
+    // on phones the extended roof sits above the screen, so the browser rightly leaves it lazy
+    for (const src of isMobile ? ["/scene/foreground.webp"] : ["/scene/foreground.webp", "/scene/roof.webp"]) {
       const img = page.locator(`img[src="${src}"]`);
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
     }
@@ -121,10 +122,32 @@ test.describe("custom cursor", () => {
       await expect(page.locator(".cursor-layer")).toHaveCount(0);
       return;
     }
+    await expect(html(page)).toHaveClass(/has-custom-cursor/);
     await page.mouse.move(400, 300);
     await page.mouse.move(460, 320, { steps: 5 });
-    await expect(html(page)).toHaveClass(/has-custom-cursor/);
     await expect(page.locator(".cursor-layer")).toHaveAttribute("data-visible", "true");
+  });
+
+  test("opens into a ring with the object's name over a clickable object", async ({ page, isMobile }) => {
+    test.skip(isMobile, "no custom cursor on touch");
+    await page.addInitScript(() => sessionStorage.setItem("rc-hinted", "1"));
+    await page.goto("/");
+    const box = await page.getByRole("button", { name: "Laptop: open Projects" }).boundingBox();
+    if (!box) throw new Error("laptop not laid out");
+    await page.mouse.move(box.x - 60, box.y - 60);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
+    const layer = page.locator(".cursor-layer");
+    await expect(layer).toHaveAttribute("data-mode", "object");
+    await expect(layer.locator(".cursor-label")).toHaveText("Laptop");
+  });
+
+  test("hides the system cursor everywhere on desktop", async ({ page, isMobile }) => {
+    test.skip(isMobile, "touch keeps the system cursor");
+    await page.goto("/");
+    await expect(html(page)).toHaveClass(/has-custom-cursor/);
+    for (const sel of ["body", ".nav-btn", ".hotspot", ".time-btn"]) {
+      await expect.poll(() => page.locator(sel).first().evaluate((el) => getComputedStyle(el).cursor)).toBe("none");
+    }
   });
 
   test("snaps to buttons", async ({ page, isMobile }) => {
@@ -142,12 +165,13 @@ test.describe("custom cursor", () => {
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("renders calmly: no pause control, native cursor, lights already on at night", async ({ page }) => {
+  test("renders calmly: no pause control, lights already on at night, custom cursor kept on desktop", async ({ page, isMobile }) => {
     await page.clock.install({ time: new Date(2026, 5, 1, 22, 0) });
     await page.goto("/");
     await expect(html(page)).toHaveAttribute("data-motion", "off");
     await expect(page.getByRole("button", { name: /pause motion/i })).toHaveCount(0);
-    await expect(html(page)).not.toHaveClass(/has-custom-cursor/);
+    if (isMobile) await expect(html(page)).not.toHaveClass(/has-custom-cursor/);
+    else await expect(html(page)).toHaveClass(/has-custom-cursor/);
     await expect.poll(() => opacityOf(page, ".skyline-lights")).toBe(1);
     await expect.poll(() => page.locator(".fg-plant-img").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
