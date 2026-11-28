@@ -9,9 +9,9 @@ export type LabelSide = "above" | "below";
 export type Hotspot = Readonly<{
   id: HotspotId;
   section: SectionId;
-  /** Object name shown in the hover label, in serif italic. */
+  /** Object name: the whole hover label, in serif italic. */
   object: string;
-  /** Section name shown after it. */
+  /** Section the object opens (not shown in the label; screen readers hear it). */
   title: string;
   /** For Interests: the entry the panel scrolls to. */
   item?: InterestId;
@@ -26,7 +26,7 @@ export type Hotspot = Readonly<{
  * phone. The jersey's zone ends above the golf bag's.
  */
 export const HOTSPOTS: readonly Hotspot[] = Object.freeze([
-  Object.freeze({ id: "jersey", section: "interests", object: "Warriors Jersey", title: "Interests", item: "basketball", box: Object.freeze({ left: 10, top: 84, width: 120, height: 362 }), labelSide: "below" }),
+  Object.freeze({ id: "jersey", section: "interests", object: "Warriors jersey", title: "Interests", item: "basketball", box: Object.freeze({ left: 10, top: 84, width: 120, height: 362 }), labelSide: "below" }),
   Object.freeze({ id: "golf", section: "interests", object: "Golf clubs", title: "Interests", item: "golf", box: Object.freeze({ left: 50, top: 470, width: 132, height: 346 }), labelSide: "below" }),
   Object.freeze({ id: "books", section: "writing", object: "Books", title: "Writing", box: Object.freeze({ left: 266, top: 738, width: 194, height: 80 }), labelSide: "above" }),
   Object.freeze({ id: "laptop", section: "projects", object: "Laptop", title: "Projects", box: Object.freeze({ left: 1344, top: 652, width: 198, height: 126 }), labelSide: "above" }),

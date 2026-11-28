@@ -69,7 +69,7 @@ test.describe("interests and hint", () => {
   test("the jersey opens Interests at basketball, the golf clubs at golf", async ({ page, isMobile }) => {
     test.skip(isMobile, "the wall is cropped off on a phone; the nav covers Interests there");
     await page.goto("/");
-    await page.getByRole("button", { name: "Warriors Jersey: open Interests" }).click();
+    await page.getByRole("button", { name: "Warriors jersey: open Interests" }).click();
     const dialog = page.getByRole("dialog", { name: "Interests" });
     await expect(dialog).toBeVisible();
     await expect(dialog.locator("#interest-basketball")).toHaveAttribute("data-current", "true");
@@ -165,14 +165,23 @@ test.describe("panels", () => {
     await expect(dialog.getByText("First post")).toHaveCount(0);
   });
 
-  test("Interests is one list of eight in order, descriptions only on the first three", async ({ page, isMobile }) => {
+  test("hover labels show only the object's name", async ({ page, isMobile }) => {
+    test.skip(isMobile, "labels stay up on touch; checked on desktop");
+    await page.goto("/");
+    const labels = page.locator(".hotspot-label");
+    await expect(labels).toHaveText(["Warriors jersey", "Golf clubs", "Books", "Laptop", "Matcha", "Phone"]);
+  });
+
+  test("Interests is one list of six in order, each with its line, book titles in italics", async ({ page, isMobile }) => {
     test.skip(isMobile, "the wall is cropped off on a phone");
     await page.goto("/");
     await page.getByRole("button", { name: "Golf clubs: open Interests" }).click();
     const dialog = page.getByRole("dialog", { name: "Interests" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator(".interest-title")).toHaveText(["Basketball", "Golf", "Running", "AI", "Healthcare", "Biotech", "Fintech", "Entrepreneurship & startups"]);
-    await expect(dialog.locator(".interest-summary")).toHaveCount(3);
+    await expect(dialog.locator(".interest-title")).toHaveText(["Basketball", "Golf", "Running", "Reading", "AI", "Entrepreneurship & Startups"]);
+    await expect(dialog.locator(".interest-summary")).toHaveCount(6);
+    await expect(dialog.locator("#interest-reading em")).toHaveText(["Shoe Dog", "Outliers", "Never Finished"]);
+    expect(parseFloat(await dialog.locator(".interest-title").first().evaluate((el) => getComputedStyle(el).fontSize))).toBeLessThanOrEqual(30);
     const sizes = await dialog.locator(".interest-title").evaluateAll((els) => els.map((el) => getComputedStyle(el).fontSize));
     expect(new Set(sizes).size).toBe(1);
     expect(await dialog.locator(".interest-summary").first().evaluate((el) => getComputedStyle(el).fontStyle)).toBe("italic");

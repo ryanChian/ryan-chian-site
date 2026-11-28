@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ABOUT, CONTACT, INTERESTS, PROJECTS, safeHref } from "@/lib/content";
+import { ABOUT, CONTACT, INTERESTS, PROJECTS, emphasisParts, safeHref } from "@/lib/content";
 
 describe("content", () => {
   test("every project has the fields the panel shows", () => {
@@ -45,14 +45,16 @@ describe("content", () => {
     expect(CONTACT[0].copy).toBe("rchian@usc.edu");
     for (const c of CONTACT) expect(safeHref(c.href)).toBe(c.href);
   });
-  test("interests are one list in the given order; only the first three have descriptions", () => {
-    expect(INTERESTS.map((i) => i.title)).toEqual(["Basketball", "Golf", "Running", "AI", "Healthcare", "Biotech", "Fintech", "Entrepreneurship & startups"]);
-    expect(INTERESTS.slice(0, 3).map((i) => i.summary)).toEqual([
-      "I love watching, talking about, coaching, and playing the game.",
-      "I picked up golf after my cardiac arrest and went on to play varsity for two years.",
+  test("interests are the six given, in order, each with its line", () => {
+    expect(INTERESTS.map((i) => i.title)).toEqual(["Basketball", "Golf", "Running", "Reading", "AI", "Entrepreneurship & Startups"]);
+    expect(INTERESTS.map((i) => i.summary)).toEqual([
+      "Playing, watching, coaching, and talking about basketball.",
+      "Started playing after my cardiac arrest, played varsity for 2 years.",
       "Currently training for a 10K.",
+      "Favorite books: *Shoe Dog* by Phil Knight, *Outliers* by Malcolm Gladwell, *Never Finished* by David Goggins.",
+      "Applications in Biotech, Fintech, and Healthcare.",
+      '"Risk more than others think is safe. Dream more than others think is possible."',
     ]);
-    for (const i of INTERESTS.slice(3)) expect(i.summary).toBeUndefined();
     expect(INTERESTS[0].id).toBe("basketball");
     expect(INTERESTS[1].id).toBe("golf");
     expect(new Set(INTERESTS.map((i) => i.id)).size).toBe(INTERESTS.length);
@@ -61,6 +63,19 @@ describe("content", () => {
     expect(ABOUT.paragraphs).toHaveLength(5);
     expect(ABOUT.paragraphs[0]).toBe("Hi, I'm Ryan, a freshman at USC studying Artificial Intelligence for Business. I grew up in the Bay Area playing basketball and watching the Warriors.");
     expect(ABOUT.paragraphs[4]).toBe("I want to keep exploring at the intersection of AI, finance, and biotech. If you're working on something in any of these spaces, I'd love to learn about it.");
+  });
+});
+
+describe("emphasisParts", () => {
+  test("splits *text* into italic parts and leaves the rest plain", () => {
+    expect(emphasisParts("Books: *Shoe Dog* by Phil Knight")).toEqual([
+      { text: "Books: ", isItalic: false },
+      { text: "Shoe Dog", isItalic: true },
+      { text: " by Phil Knight", isItalic: false },
+    ]);
+  });
+  test("passes plain text through as one part", () => {
+    expect(emphasisParts("No markup here.")).toEqual([{ text: "No markup here.", isItalic: false }]);
   });
 });
 

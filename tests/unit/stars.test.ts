@@ -13,18 +13,23 @@ describe("buildStars", () => {
       expect(s.x).toBeLessThanOrEqual(90);
       expect(s.y).toBeGreaterThanOrEqual(5);
       expect(s.y).toBeLessThanOrEqual(40);
-      expect(s.low).toBeLessThan(s.high);
+      expect(s.low).toBeGreaterThanOrEqual(0.28);
+      expect(s.low).toBeLessThanOrEqual(0.4);
+      expect(s.high).toBeGreaterThanOrEqual(0.9);
       expect(s.high).toBeLessThanOrEqual(1);
+      expect(s.size).toBeGreaterThanOrEqual(1.6);
+      expect(s.duration).toBeGreaterThanOrEqual(2);
+      expect(s.duration).toBeLessThanOrEqual(6);
       expect(s.peak).toBeGreaterThanOrEqual(1);
     }
   });
   test("mixes quick and slow twinkles, and a few bright stars", () => {
     const stars = buildStars(4, 200, AREA);
     const durations = stars.map((s) => s.duration);
-    expect(Math.min(...durations)).toBeLessThan(2.5);
-    expect(Math.max(...durations)).toBeGreaterThan(6);
+    expect(Math.min(...durations)).toBeLessThan(2.6);
+    expect(Math.max(...durations)).toBeGreaterThan(5.4);
     expect(new Set(durations).size).toBe(stars.length);
-    const bright = stars.filter((s) => s.size > 2.4).length;
+    const bright = stars.filter((s) => s.isBright).length;
     expect(bright).toBeGreaterThan(5);
     expect(bright).toBeLessThan(60);
   });

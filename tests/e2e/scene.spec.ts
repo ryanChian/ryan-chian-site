@@ -194,4 +194,12 @@ test.describe("reduced motion", () => {
     await expect.poll(() => opacityOf(page, ".skyline-lights")).toBe(1);
     await expect.poll(() => page.locator(".fg-plant-img").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
+
+  test("the stars still twinkle: subtle enough to keep", async ({ page }) => {
+    await page.goto("/");
+    const star = page.locator(".stars--window .star").first();
+    await expect.poll(() => star.evaluate((el) => getComputedStyle(el).animationName)).toBe("twinkle");
+    const a = await star.evaluate((el) => getComputedStyle(el).opacity);
+    await expect.poll(() => star.evaluate((el) => getComputedStyle(el).opacity), { timeout: 4000 }).not.toBe(a);
+  });
 });

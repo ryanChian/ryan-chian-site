@@ -142,8 +142,6 @@ export function Hotspots() {
             aria-hidden="true"
           >
             <em>{h.object}</em>
-            <span className="hotspot-label-dot">·</span>
-            {h.title}
           </span>
         );
       })}

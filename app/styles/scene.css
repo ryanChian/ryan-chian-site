@@ -66,6 +66,32 @@ html[data-time="night"] .stars {
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
+/* the brightest stars' glow swells as they brighten */
+.star--bright::after {
+  content: "";
+  position: absolute;
+  inset: -250%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 246 225 / 0.55), transparent);
+  opacity: 0;
+  animation: inherit;
+  animation-name: glow-pulse;
+}
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  42%,
+  60% {
+    opacity: 1;
+  }
+}
+/* Pause stops the twinkle; Reduce Motion doesn't, since it is slow and small */
+html[data-paused="true"] .star,
+html[data-paused="true"] .star--bright::after {
+  animation-play-state: paused;
+}
 @keyframes twinkle {
   0%,
   100% {
@@ -85,12 +111,7 @@ html[data-time="night"] .stars {
     transform: scale(var(--peak, 1.1));
   }
 }
-/* with reduced motion the stars hold still, but bright enough to read as stars */
-@media (prefers-reduced-motion: reduce) {
-  .star {
-    opacity: calc(var(--hi, 1) * 0.8);
-  }
-}
+
 
 .flocks {
   position: absolute;

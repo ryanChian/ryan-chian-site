@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { INTERESTS } from "@/lib/content";
+import { INTERESTS, emphasisParts } from "@/lib/content";
 import { usePanel } from "./PanelContext";
 
 /** Wait for the panel to finish rising in before scrolling to the entry the object asked for. */
@@ -24,7 +24,11 @@ export function InterestsPanel() {
       {INTERESTS.map((i) => (
         <li key={i.id} id={`interest-${i.id}`} className="interest" data-current={item === i.id}>
           <h3 className="interest-title">{i.title}</h3>
-          {i.summary && <p className="interest-summary">{i.summary}</p>}
+          {i.summary && (
+            <p className="interest-summary">
+              {emphasisParts(i.summary).map((part, n) => (part.isItalic ? <em key={n}>{part.text}</em> : part.text))}
+            </p>
+          )}
         </li>
       ))}
     </ul>

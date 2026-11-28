@@ -37,6 +37,10 @@ export function MotionPrefsProvider({ children }: Readonly<{ children: React.Rea
     document.documentElement.dataset.motion = isMotionOn ? "on" : "off";
   }, [isMotionOn]);
 
+  useEffect(() => {
+    document.documentElement.dataset.paused = String(isPaused);
+  }, [isPaused]);
+
   const value = useMemo(
     () => ({ isMotionOn, isSystemReduced, isPaused, togglePaused }),
     [isMotionOn, isSystemReduced, isPaused, togglePaused],

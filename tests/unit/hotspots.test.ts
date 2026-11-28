@@ -22,9 +22,8 @@ describe("hotspots", () => {
     expect(getHotspot("golf").item).toBe("golf");
     expect(getHotspot("laptop").item).toBeUndefined();
   });
-  test("labels read object · section", () => {
-    expect(HOTSPOTS.map((h) => `${h.object} · ${h.title}`)).toContain("Golf clubs · Interests");
-    expect(HOTSPOTS.map((h) => `${h.object} · ${h.title}`)).toContain("Warriors Jersey · Interests");
+  test("labels are the object names only", () => {
+    expect(HOTSPOTS.map((h) => h.object)).toEqual(["Warriors jersey", "Golf clubs", "Books", "Laptop", "Matcha", "Phone"]);
   });
   test("no panel carries an eyebrow line any more", () => {
     for (const h of HOTSPOTS) expect(h).not.toHaveProperty("eyebrow");

@@ -1,13 +1,16 @@
 import type { Star } from "@/lib/stars";
 
-/** Twinkling stars, each on its own timing. Shown only at night (see .stars in scene.css). */
+/**
+ * Twinkling stars, each on its own timing. Shown only at night (see .stars in scene.css). The twinkle is
+ * gentle enough to keep under Reduce Motion, so it uses its own class rather than .anim; Pause still stops it.
+ */
 export function Stars({ stars, className }: Readonly<{ stars: readonly Star[]; className?: string }>) {
   return (
     <div className={`stars ${className ?? ""}`} aria-hidden="true">
       {stars.map((s) => (
         <span
           key={`${s.x.toFixed(3)}-${s.y.toFixed(3)}`}
-          className="star anim"
+          className={s.isBright ? "star star--bright" : "star"}
           style={
             {
               left: `${s.x}%`,

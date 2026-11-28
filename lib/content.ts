@@ -121,16 +121,29 @@ export function safeHref(href: string): string | null {
   }
 }
 
+/** summary may mark titles as *italic*; see emphasisParts. */
 export type Interest = Readonly<{ id: string; title: string; summary?: string }>;
 
 /** One list. The jersey opens it at basketball and the golf clubs at golf. */
 export const INTERESTS: readonly Interest[] = Object.freeze([
-  { id: "basketball", title: "Basketball", summary: "I love watching, talking about, coaching, and playing the game." },
-  { id: "golf", title: "Golf", summary: "I picked up golf after my cardiac arrest and went on to play varsity for two years." },
+  { id: "basketball", title: "Basketball", summary: "Playing, watching, coaching, and talking about basketball." },
+  { id: "golf", title: "Golf", summary: "Started playing after my cardiac arrest, played varsity for 2 years." },
   { id: "running", title: "Running", summary: "Currently training for a 10K." },
-  { id: "ai", title: "AI" },
-  { id: "healthcare", title: "Healthcare" },
-  { id: "biotech", title: "Biotech" },
-  { id: "fintech", title: "Fintech" },
-  { id: "startups", title: "Entrepreneurship & startups" },
+  {
+    id: "reading",
+    title: "Reading",
+    summary: "Favorite books: *Shoe Dog* by Phil Knight, *Outliers* by Malcolm Gladwell, *Never Finished* by David Goggins.",
+  },
+  { id: "ai", title: "AI", summary: "Applications in Biotech, Fintech, and Healthcare." },
+  { id: "startups", title: "Entrepreneurship & Startups", summary: '"Risk more than others think is safe. Dream more than others think is possible."' },
 ]);
+
+export type TextPart = Readonly<{ text: string; isItalic: boolean }>;
+
+/** Splits "plain *italic* plain" into parts, so a line can italicize titles without HTML. */
+export function emphasisParts(text: string): readonly TextPart[] {
+  return text
+    .split(/\*([^*]+)\*/)
+    .map((part, i) => ({ text: part, isItalic: i % 2 === 1 }))
+    .filter((p) => p.text !== "");
+}
