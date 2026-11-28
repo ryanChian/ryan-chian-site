@@ -37,3 +37,8 @@ var ok=${JSON.stringify(TIME_IDS)};var h=new Date().getHours();
 var t=ok.indexOf(m)>-1?m:(h>=${SUNRISE_FROM}&&h<${SUNSET_FROM}?"sunrise":h>=${SUNSET_FROM}&&h<${NIGHT_FROM}?"sunset":"night");
 document.documentElement.dataset.time=t}catch(e){}})();`;
 }
+
+/** The painting currently showing, read from html[data-time]. Falls back to the first scene. */
+export function timeFromDataset(raw: string | undefined): TimeId {
+  return TIME_IDS.includes(raw as TimeId) ? (raw as TimeId) : TIME_IDS[0];
+}

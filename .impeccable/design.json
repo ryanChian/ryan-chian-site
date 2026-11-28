@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T17:30:00-08:00",
+  "title": "Design System: Ryan Chian",
+  "extensions": {
+    "colorMeta": {
+      "sunrise-zenith": {
+        "role": "primary",
+        "displayName": "Sunrise Lavender",
+        "canonical": "#563E8E"
+      },
+      "sunset-zenith": {
+        "role": "primary",
+        "displayName": "Sunset Periwinkle",
+        "canonical": "#4A5FC0"
+      },
+      "night-zenith": {
+        "role": "primary",
+        "displayName": "Night Indigo",
+        "canonical": "#0E1645"
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Lamp Cream",
+        "canonical": "#FFF6EC"
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#141038"
+      },
+      "panel-surface": {
+        "role": "neutral",
+        "displayName": "Panel Indigo",
+        "canonical": "#1C164C"
+      },
+      "label-paper": {
+        "role": "neutral",
+        "displayName": "Label Paper",
+        "canonical": "#FBF7FF"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The name in the hero only."
+      },
+      "headline": {
+        "displayName": "Panel title",
+        "purpose": "Italic titles on content panels."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "The one line of subject matter under the name."
+      }
+    },
+    "shadows": [
+      {
+        "name": "label-lift",
+        "value": "0 8px 22px rgb(20 16 56 / 0.3)",
+        "purpose": "Hover labels."
+      },
+      {
+        "name": "panel-float",
+        "value": "0 30px 80px rgb(8 6 30 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.06)",
+        "purpose": "Content panels."
+      }
+    ],
+    "motion": [
+      {
+        "name": "time-crossfade",
+        "value": "1.6s ease-in-out",
+        "purpose": "Every change of time of day."
+      },
+      {
+        "name": "zoom",
+        "value": "0.85s cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Room zooming toward a clicked object."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Panels, labels, letters."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-nav",
+        "value": "760px"
+      },
+      {
+        "name": "portrait",
+        "value": "orientation: portrait"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pill nav",
+      "kind": "nav",
+      "refersTo": "pill-nav",
+      "description": "Glass pill holding the section links.",
+      "html": "<nav class=\"ds-pill\"><button class=\"ds-nav-btn\">Projects</button><button class=\"ds-nav-btn\">Writing</button><button class=\"ds-nav-btn\">About</button><button class=\"ds-nav-btn\">Contact</button></nav>",
+      "css": ".ds-pill{display:inline-flex;gap:2px;padding:5px;border-radius:999px;background:rgb(26 22 72 / .42);border:1px solid rgb(255 246 236 / .22);backdrop-filter:blur(14px) saturate(1.2)} .ds-nav-btn{height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#FFF6EC;font:500 14px/1 Figtree,system-ui,sans-serif;cursor:pointer;transition:background-color .25s} .ds-nav-btn:hover{background:rgb(255 246 236 / .12)} .ds-nav-btn:focus-visible{outline:2px solid #FFF6EC;outline-offset:3px}"
+    },
+    {
+      "name": "Hover label",
+      "kind": "custom",
+      "refersTo": "hover-label",
+      "description": "Paper label with a tail, shown over a clickable object.",
+      "html": "<span class=\"ds-label\"><em>Laptop</em><span class=\"ds-dot\">\u00b7</span>Projects</span>",
+      "css": ".ds-label{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:6px 14px 7px;border-radius:12px;background:#FBF7FF;color:#141038;font:600 14px/1.2 Figtree,system-ui,sans-serif;box-shadow:0 8px 22px rgb(20 16 56 / .3)} .ds-label em{font:400 19px 'Instrument Serif',Georgia,serif;font-style:italic} .ds-dot{color:rgb(20 16 56 / .45)} .ds-label::after{content:'';position:absolute;left:50%;bottom:-4px;width:10px;height:10px;background:inherit;border-radius:2px;translate:-50% 0;rotate:45deg}"
+    },
+    {
+      "name": "Back button",
+      "kind": "button",
+      "refersTo": "back-button",
+      "description": "The way back from every panel.",
+      "html": "<button class=\"ds-back\">\u2190 Back to the room <kbd>Esc</kbd></button>",
+      "css": ".ds-back{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 16px;border-radius:999px;border:1.5px solid rgb(206 196 255 / .9);box-shadow:0 0 0 3px rgb(120 100 240 / .22);background:rgb(20 16 60 / .8);color:#F4EFFF;font:600 14px/1 Figtree,system-ui,sans-serif;cursor:pointer} .ds-back:hover{background:rgb(40 32 100 / .9)} .ds-back kbd{padding:3px 6px;border-radius:6px;border:1px solid rgb(206 196 255 / .35);font:500 11px/1 'IBM Plex Mono',monospace;color:rgb(222 214 255 / .72)}"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "What a project was built with.",
+      "html": "<span class=\"ds-tag\">Tag one</span>",
+      "css": ".ds-tag{display:inline-block;padding:5px 11px;border-radius:999px;border:1px solid rgb(206 196 255 / .3);color:rgb(222 214 255 / .72);font:500 12px/1.2 Figtree,system-ui,sans-serif}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Indigo panel over the dimmed room.",
+      "html": "<article class=\"ds-panel\"><p class=\"ds-eyebrow\">On the laptop</p><h2 class=\"ds-title\">Projects</h2></article>",
+      "css": ".ds-panel{max-width:640px;padding:40px;border-radius:28px;background:linear-gradient(180deg,rgb(28 22 76 / .95),rgb(18 14 52 / .97));border:1px solid rgb(150 135 240 / .5);color:#F4EFFF;box-shadow:0 30px 80px rgb(8 6 30 / .55)} .ds-eyebrow{margin:0 0 4px;font:500 12px/1.4 Figtree,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgb(222 214 255 / .72)} .ds-title{margin:0;font:italic 400 64px/1 'Instrument Serif',Georgia,serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Evening on the Balcony",
+    "overview": "One illustrated room, a balcony workspace over the San Francisco bay, that follows the visitor's clock. The objects on the desk are the navigation. Interface pieces stay small and quiet so the painting leads.",
+    "keyCharacteristics": [
+      "One full-screen illustrated scene",
+      "Time of day drives palette, light and motion",
+      "Desk objects are the navigation",
+      "Calm, constant motion",
+      "Glass pill, paper labels, indigo panels"
+    ],
+    "rules": [
+      {
+        "name": "The Clock Rule",
+        "body": "Anything tied to the time of day reads its color from the theme variables.",
+        "section": "colors"
+      },
+      {
+        "name": "The Deep Sky Rule",
+        "body": "Zenith and sky-mid keep cream text at 4.5:1 or better; clouds keep to lanes clear of the hero.",
+        "section": "colors"
+      },
+      {
+        "name": "The Painting First Rule",
+        "body": "Illustrations are never recolored at the source; grading is a removable filter and wash.",
+        "section": "colors"
+      },
+      {
+        "name": "The Kinetic Name Rule",
+        "body": "Kinetic text rises in, waves, lifts near the pointer, and keeps a hidden copy for screen readers.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do place balcony items in foreground pixels and convert with toStagePercent.",
+      "Do keep every animation pausable.",
+      "Do keep panel copy in lib/content.ts and pass links through safeHref."
+    ],
+    "donts": [
+      "Don't redraw or recolor the illustrations.",
+      "Don't let hover zones overlap or labels cover each other.",
+      "Don't add copy about Ryan he hasn't provided.",
+      "Don't cut between times of day."
+    ]
+  }
+}

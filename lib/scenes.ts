@@ -27,6 +27,11 @@ export type Scene = Readonly<{
   ripple: string;
   /** Outline color sampled from the painting. */
   line: string;
+  /**
+   * Sky just above the painting's faded top edge. Deep enough that cream text over it clears 4.5:1;
+   * the sky then brightens into the painting's own top-row color, like a glow over the horizon.
+   */
+  skyMid: string;
   cloudTop: string;
   cloudBottom: string;
   /** Cursor trail, sparkles and petals. */
@@ -49,13 +54,14 @@ export const SCENES: readonly Scene[] = Object.freeze([
     height: 392,
     horizon: 344 / 392,
     light: Object.freeze({ x: 0.32, y: 0.71, isMoon: false }),
-    zenith: "#8E6FC0",
+    zenith: "#563E8E",
     imageTop: "#AD76B9",
     water: "#9460A7",
     waterDeep: "#6E4A93",
     glint: "#FFD9A0",
     ripple: "#E7A9CF",
     line: "#352171",
+    skyMid: "#6A4F9E",
     cloudTop: "#FFDCC0",
     cloudBottom: "#F9A2B3",
     sparkle: Object.freeze(["#FDE7B3", "#FA8B94", "#FDA582", "#FFF4E6"]),
@@ -73,13 +79,14 @@ export const SCENES: readonly Scene[] = Object.freeze([
     height: 390,
     horizon: 332 / 390,
     light: Object.freeze({ x: 0.32, y: 0.71, isMoon: false }),
-    zenith: "#6683E0",
+    zenith: "#4A5FC0",
     imageTop: "#89A6F3",
     water: "#A48BC9",
     waterDeep: "#7A66AC",
     glint: "#FFE0A6",
     ripple: "#E9CFEA",
     line: "#362E6F",
+    skyMid: "#5268C8",
     cloudTop: "#FFF1DC",
     cloudBottom: "#E8C2DE",
     sparkle: Object.freeze(["#FDE3A8", "#EDC2BF", "#FFF6EA", "#C9B8F2"]),
@@ -104,6 +111,7 @@ export const SCENES: readonly Scene[] = Object.freeze([
     glint: "#FFF0C8",
     ripple: "#7B86D6",
     line: "#08071A",
+    skyMid: "#152058",
     cloudTop: "#6E66BC",
     cloudBottom: "#47439A",
     sparkle: Object.freeze(["#FBE7D8", "#FFE29A", "#B9C4FF", "#FFFFFF"]),

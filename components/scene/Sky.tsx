@@ -5,14 +5,18 @@ import { seeded } from "@/lib/water";
 import { usePointerParallax } from "@/components/hooks/usePointerParallax";
 import { Cloud, type CloudShape } from "./overlays/Cloud";
 
-type DriftCloud = Readonly<{ top: string; width: string; duration: number; delay: number; depth: number; shape: CloudShape; opacity: number }>;
+/** top is the lane on wide screens, phoneTop on portrait phones. */
+type DriftCloud = Readonly<{ top: string; phoneTop: string; width: string; duration: number; delay: number; depth: number; shape: CloudShape; opacity: number }>;
 
-/** Clouds in the open sky above the painting. Far ones are smaller, slower and move less with the pointer. */
+/**
+ * Clouds in the open sky above the painting. Far ones are smaller, slower and move less with the pointer.
+ * Their lanes keep clear of the hero text: above it on wide screens, between it and the city on phones,
+ * so cream letters never sit on a pale cloud.
+ */
 const CLOUDS: readonly DriftCloud[] = [
-  { top: "7%", width: "clamp(170px, 19vw, 320px)", duration: 170, delay: -40, depth: 10, shape: 0, opacity: 0.92 },
-  { top: "31%", width: "clamp(140px, 15vw, 260px)", duration: 140, delay: -95, depth: 14, shape: 3, opacity: 0.95 },
-  { top: "21%", width: "clamp(140px, 15vw, 250px)", duration: 240, delay: -150, depth: 4, shape: 2, opacity: 0.7 },
-  { top: "13%", width: "clamp(90px, 9vw, 150px)", duration: 210, delay: -20, depth: 6, shape: 4, opacity: 0.8 },
+  { top: "1%", phoneTop: "36%", width: "clamp(160px, 16vw, 260px)", duration: 170, delay: -40, depth: 10, shape: 0, opacity: 0.92 },
+  { top: "3.5%", phoneTop: "42%", width: "clamp(130px, 13vw, 220px)", duration: 140, delay: -95, depth: 14, shape: 3, opacity: 0.95 },
+  { top: "6%", phoneTop: "33%", width: "clamp(80px, 7.5vw, 120px)", duration: 210, delay: -20, depth: 6, shape: 4, opacity: 0.8 },
 ];
 
 type BirdFlight = Readonly<{ top: string; duration: number; delay: number; scale: number }>;
@@ -46,7 +50,7 @@ function Bird() {
 function CloudLayer({ cloud }: Readonly<{ cloud: DriftCloud }>) {
   const { x, y } = usePointerParallax(cloud.depth);
   return (
-    <motion.div className="sky-cloud" style={{ top: cloud.top, x, y }}>
+    <motion.div className="sky-cloud" style={{ "--lane": cloud.top, "--lane-phone": cloud.phoneTop, x, y } as React.ComponentProps<typeof motion.div>["style"]}>
       <div className="sky-cloud-drift anim" style={{ animationDuration: `${cloud.duration}s`, animationDelay: `${cloud.delay}s` }}>
         <Cloud shape={cloud.shape} style={{ width: cloud.width, opacity: cloud.opacity }} />
       </div>

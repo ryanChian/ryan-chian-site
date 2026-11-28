@@ -28,7 +28,7 @@ export function TimeToggle() {
   const choose = (next: TimeMode) => setMode(next === mode ? "auto" : next);
   return (
     <div className="time-toggle" role="group" aria-label="Time of day">
-      <button type="button" className="time-btn time-btn--auto" data-cursor="link" aria-pressed={mode === "auto"} title="Follow my clock" onClick={() => setMode("auto")}>
+      <button type="button" className="time-btn time-btn--auto" data-cursor="link" aria-pressed={mode === "auto"} title="Match your local time" onClick={() => setMode("auto")}>
         Auto
       </button>
       {SCENES.map((s) => (

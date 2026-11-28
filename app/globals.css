@@ -36,6 +36,7 @@ html {
     --water var(--fade-time) ease-in-out,
     --water-deep var(--fade-time) ease-in-out,
     --line var(--fade-time) ease-in-out,
+    --sky-mid var(--fade-time) ease-in-out,
     --cloud-top var(--fade-time) ease-in-out,
     --cloud-bottom var(--fade-time) ease-in-out,
     --tint var(--fade-time) ease-in-out,

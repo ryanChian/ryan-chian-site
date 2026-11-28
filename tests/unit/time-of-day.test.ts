@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { TIME_IDS, parseTimeMode, resolveTime, timeForHour, timeBootScript } from "@/lib/time-of-day";
+import { TIME_IDS, parseTimeMode, resolveTime, timeForHour, timeBootScript, timeFromDataset } from "@/lib/time-of-day";
 
 describe("timeForHour", () => {
   test("mornings are sunrise", () => {
@@ -60,5 +60,15 @@ describe("timeBootScript", () => {
   });
   test("ignores junk in storage", () => {
     expect(run(8, "<script>")).toBe("sunrise");
+  });
+});
+
+describe("timeFromDataset", () => {
+  test("passes through a known time", () => {
+    for (const t of TIME_IDS) expect(timeFromDataset(t)).toBe(t);
+  });
+  test("falls back to sunrise when missing or unknown", () => {
+    expect(timeFromDataset(undefined)).toBe("sunrise");
+    expect(timeFromDataset("auto")).toBe("sunrise");
   });
 });

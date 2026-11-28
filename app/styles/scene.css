@@ -26,10 +26,13 @@
   inset: 0;
   overflow: hidden;
   /* lands on the painting's own top-row color just inside the painting's faded top edge */
+  /* deep at the top, holding --sky-mid behind the hero text, then a short glow into the painting's top color */
+  --strip-y: calc(100dvh - var(--sh) * (0.99 - var(--strip-top)));
   background: linear-gradient(
     180deg,
     var(--zenith) 0,
-    var(--image-top) calc(100dvh - var(--sh) * (0.99 - var(--strip-top) - 0.03)),
+    var(--sky-mid) calc(var(--strip-y) - var(--sh) * 0.02),
+    var(--image-top) calc(var(--strip-y) + var(--sh) * 0.07),
     var(--image-top) 100%
   );
 }
@@ -63,8 +66,14 @@ html[data-time="night"] .stars {
 
 .sky-cloud {
   position: absolute;
+  top: var(--lane);
   left: 0;
   width: 100%;
+}
+@media (orientation: portrait) and (max-width: 599px) {
+  .sky-cloud {
+    top: var(--lane-phone);
+  }
 }
 .sky-cloud-drift {
   width: max-content;
@@ -183,7 +192,7 @@ html[data-time="night"] .flocks {
 html[data-time="sunrise"] .skyline[data-scene="sunrise"],
 html[data-time="sunset"] .skyline[data-scene="sunset"],
 html[data-time="night"] .skyline[data-scene="night"],
-html:not([data-time]) .skyline[data-scene="sunset"] {
+html:not([data-time]) .skyline[data-scene="sunrise"] {
   opacity: 1;
 }
 .skyline-img,

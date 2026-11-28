@@ -5,7 +5,7 @@
 
 export type Project = Readonly<{
   title: string;
-  /** Short line above the title, e.g. "01 · Web app · 2026". */
+  /** Short line above the title, e.g. "Web app · 2026". */
   meta: string;
   oneLiner: string;
   description: string;
@@ -30,28 +30,28 @@ export type ContactLink = Readonly<{ label: string; value: string; href: string 
 export const PROJECTS: readonly Project[] = Object.freeze([
   {
     title: "Project one",
-    meta: "01 · Category · Year",
+    meta: "Category · Year",
     oneLiner: "One line on what it is.",
     description: "A short paragraph on the problem, what got built and what came of it. Placeholder until the real write-up is in.",
-    tags: ["Tool", "Tool", "Platform"],
+    tags: ["Tag one", "Tag two", "Tag three"],
     image: "",
     imageAlt: "",
   },
   {
     title: "Project two",
-    meta: "02 · Category · Year",
+    meta: "Category · Year",
     oneLiner: "One line on what it is.",
     description: "A short paragraph on the problem, what got built and what came of it. Placeholder until the real write-up is in.",
-    tags: ["Tool", "Tool"],
+    tags: ["Tag one", "Tag two"],
     image: "",
     imageAlt: "",
   },
   {
     title: "Project three",
-    meta: "03 · Category · Year",
+    meta: "Category · Year",
     oneLiner: "One line on what it is.",
     description: "A short paragraph on the problem, what got built and what came of it. Placeholder until the real write-up is in.",
-    tags: ["Tool", "Platform"],
+    tags: ["Tag one", "Tag two"],
     image: "",
     imageAlt: "",
   },
@@ -65,8 +65,8 @@ export const POSTS: readonly Post[] = Object.freeze([
 
 export const ABOUT: Readonly<{ paragraphs: readonly string[] }> = Object.freeze({
   paragraphs: [
-    "A few sentences in your own voice: where you are, what you study, what you keep coming back to.",
-    "A second paragraph for what you are working on now and what you would like to hear about.",
+    "A few sentences in your own words about who you are and what you care about.",
+    "A second paragraph on what you are working on now and what you would like to hear about.",
   ],
 });
 

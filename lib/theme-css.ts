@@ -10,6 +10,7 @@ export const THEME_VARS: readonly ThemeVar[] = Object.freeze([
   { name: "--water", syntax: "<color>", value: (s) => s.water },
   { name: "--water-deep", syntax: "<color>", value: (s) => s.waterDeep },
   { name: "--line", syntax: "<color>", value: (s) => s.line },
+  { name: "--sky-mid", syntax: "<color>", value: (s) => s.skyMid },
   { name: "--cloud-top", syntax: "<color>", value: (s) => s.cloudTop },
   { name: "--cloud-bottom", syntax: "<color>", value: (s) => s.cloudBottom },
   { name: "--tint", syntax: "<color>", value: (s) => s.tint },

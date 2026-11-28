@@ -4,7 +4,7 @@ import { motion, useSpring } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { magnetPull } from "@/lib/pointer";
 import { getScene } from "@/lib/scenes";
-import { parseTimeMode } from "@/lib/time-of-day";
+import { timeFromDataset } from "@/lib/time-of-day";
 import { useMotionPrefs } from "@/components/motion/MotionPrefs";
 import { usePanel } from "@/components/panels/PanelContext";
 import { usePointer } from "@/components/pointer/PointerProvider";
@@ -28,8 +28,7 @@ function readTarget(target: EventTarget | null): Readonly<{ mode: CursorMode; el
 }
 
 function currentPalette(): readonly string[] {
-  const mode = parseTimeMode(document.documentElement.dataset.time);
-  return getScene(mode === "auto" ? "sunset" : mode).sparkle;
+  return getScene(timeFromDataset(document.documentElement.dataset.time)).sparkle;
 }
 
 /** Glowing dot, lagging ring, sparkle trail. Snaps to links, opens up over cards, bursts on click. Mouse only. */

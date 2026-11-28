@@ -17,7 +17,7 @@ export function ProjectsPanel() {
   return (
     <ol className="projects">
       {PROJECTS.map((p, i) => (
-        <li key={p.meta} className="project" data-flip={i % 2 === 1}>
+        <li key={p.title} className="project" data-flip={i % 2 === 1}>
           <div className="project-copy">
             <p className="project-meta">{p.meta}</p>
             <h3 className="project-title">{p.title}</h3>

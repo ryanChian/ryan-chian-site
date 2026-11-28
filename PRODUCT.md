@@ -30,19 +30,19 @@ Most student portfolios are a resume laid out as a web page. This one is an inte
 
 - Minimal text. Copy stays short. Interaction and visuals carry the experience.
 - Constant gentle movement. Motion is core to the product. Phones get fewer moving parts, and reduced motion gives a still, fully usable page.
-- Sections: Hero, Bio, Projects, Skills, Interests, Contact (email, LinkedIn, GitHub). They are built one at a time, hero first.
+- One screen, no scrolling sections: a single illustrated scene. Projects, Writing, About and Contact open as panels from objects in the scene or from the nav.
 
 ## Brand Commitments
 
-These are binding and come from the user's brief of 2026-11-14, which replaced the earlier 3D "Fog Hour" direction:
+These are binding and come from the user's brief of 2026-11-27, which replaced the 2026-11-14 scrolling-sections and mascot direction:
 
-- **Assets:** Ryan's illustrations in `/assets` are the visual source. Three skylines of the same San Francisco view (Bay Bridge, Salesforce Tower, Transamerica, the bay) at sunrise, sunset and night, plus his chibi character (black hair, navy suit). Use them as they are. Do not redraw or restyle them; only compress and convert them for the web.
-- **Scenes:** every section is full screen. The background crossfades from sunrise to sunset to night as you scroll, and contact sits at night.
-- **Overlays:** anything drawn on top matches the paintings: soft flat fills and thin indigo outlines. That covers drifting clouds, birds, water shimmer, windows lighting up at night, stars, bridge lights, and small sparkles and clouds that react to the cursor.
-- **Type:** "Ryan Chian" and "Artificial Intelligence for Business" stagger in letter by letter, then keep floating in a slow wave, shift slightly with the cursor and react on hover. Section headings get the same treatment.
-- **Cursor:** fully custom on mouse devices: a glowing dot, a lagging ring, a star trail in colors from the paintings, magnetic links, a "view" label over project cards, and a sparkle burst on click. Touch devices keep the normal behavior.
-- **Character:** idle bob, squash and stretch breathing, slight sway, a blink every few seconds (drawn eyelids, since there is no blink image), a lean toward the cursor, and a new spot or pose in every section.
-- **Vibe:** playful, cute and interactive.
+- **Assets:** Ryan's illustrations in `/assets` are the visual source: the balcony foreground and the three skylines (sunrise, sunset, night). Use them as they are; only compress, convert and split them into layers. `template.png`, `clickable.png`, `projectview.png` and `writingview.png` are design references only and belong to someone else: never copy their text, names or content.
+- **Scene:** full screen, skyline behind the balcony. The time of day follows the visitor's local clock, with a manual toggle in the nav, and switches with a crossfade.
+- **Animation:** waves and light reflections on the bay are the key effect. Also drifting clouds, birds, window and bridge lights at night, stars, swaying plants, petals or dust, a foreground color grade per time of day with the lamp on at night, and pointer parallax.
+- **Navigation:** laptop opens Projects, books open Writing, matcha opens About, phone opens Contact. Hover shows a glow and a label. Click zooms toward the object, then a panel opens. A pill nav covers people who don't explore.
+- **Type:** "Ryan Chian" in a large italic serif, and "Artificial Intelligence for Business @ USC Marshall & Viterbi" in mono. Both stagger in, keep a slow wave, react to the cursor and lift on hover.
+- **Cursor:** fully custom on mouse devices (glowing dot, trailing ring, sparkle trail, magnetic on objects and links, click burst) in colors that follow the time of day.
+- **No mascot.**
 
 ## Evidence on Hand
 

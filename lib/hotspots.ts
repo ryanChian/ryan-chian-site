@@ -23,7 +23,7 @@ export type Hotspot = Readonly<{
  * overlapping: the laptop stops where the cup starts, and the cup stops above the phone.
  */
 export const HOTSPOTS: readonly Hotspot[] = Object.freeze([
-  Object.freeze({ id: "books", section: "writing", object: "Books", title: "Writing", eyebrow: "On the bookshelf", box: Object.freeze({ left: 232, top: 728, width: 228, height: 88 }), labelSide: "above" }),
+  Object.freeze({ id: "books", section: "writing", object: "Books", title: "Writing", eyebrow: "From the book stack", box: Object.freeze({ left: 232, top: 728, width: 228, height: 88 }), labelSide: "above" }),
   Object.freeze({ id: "laptop", section: "projects", object: "Laptop", title: "Projects", eyebrow: "On the laptop", box: Object.freeze({ left: 1346, top: 650, width: 194, height: 128 }), labelSide: "above" }),
   Object.freeze({ id: "matcha", section: "about", object: "Matcha", title: "About", eyebrow: "Over matcha", box: Object.freeze({ left: 1543, top: 646, width: 62, height: 110 }), labelSide: "above" }),
   Object.freeze({ id: "phone", section: "contact", object: "Phone", title: "Contact", eyebrow: "On the phone", box: Object.freeze({ left: 1566, top: 758, width: 84, height: 50 }), labelSide: "below" }),

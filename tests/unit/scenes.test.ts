@@ -10,7 +10,7 @@ describe("scenes", () => {
   });
   test("every color is a 6-digit hex", () => {
     for (const s of SCENES) {
-      const colors = [s.zenith, s.imageTop, s.water, s.waterDeep, s.glint, s.ripple, s.line, s.cloudTop, s.cloudBottom, s.tint, ...s.sparkle];
+      const colors = [s.zenith, s.imageTop, s.water, s.waterDeep, s.glint, s.ripple, s.line, s.skyMid, s.cloudTop, s.cloudBottom, s.tint, ...s.sparkle];
       for (const c of colors) expect(c).toMatch(HEX);
     }
   });
@@ -32,6 +32,20 @@ describe("scenes", () => {
     expect(SCENES.filter((s) => s.isLampOn).map((s) => s.id)).toEqual(["night"]);
     expect(getScene("night").lights.length).toBeGreaterThan(0);
     expect(getScene("sunrise").lights).toHaveLength(0);
+  });
+  test("cream text clears 4.5:1 on the sky behind the hero, at every time of day", () => {
+    const channel = (c: number) => {
+      const v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => channel(parseInt(hex.slice(i, i + 2), 16)));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const cream = luminance("#FFF6EC");
+    for (const s of SCENES) {
+      for (const sky of [s.zenith, s.skyMid]) expect((cream + 0.05) / (luminance(sky) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
   });
   test("getScene throws for an unknown id", () => {
     // @ts-expect-error invalid id on purpose

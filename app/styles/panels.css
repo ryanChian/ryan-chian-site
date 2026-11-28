@@ -36,6 +36,8 @@
   position: absolute;
   inset: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(150 135 240 / 0.5) transparent;
   overscroll-behavior: contain;
   padding: clamp(16px, 6vh, 72px) var(--gutter);
 }
@@ -199,9 +201,19 @@
   gap: 14px;
   height: clamp(200px, 30vw, 290px);
   margin: clamp(24px, 4vw, 40px) 0 0;
-  padding: 0 6px;
-  border-bottom: 10px solid #40368f;
-  border-radius: 0 0 6px 6px;
+  position: relative;
+  padding: 0 6px 10px;
+}
+/* the ledge the books stand on */
+.shelf::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  border-radius: 3px;
+  background: #40368f;
 }
 .spine {
   display: flex;
@@ -236,12 +248,8 @@ a.spine:hover {
 .spine--lilac {
   background: #a99be8;
 }
-.spine--soon {
+.spine--blank {
   background: #3d3683;
-}
-.spine--soon span {
-  font-size: 16px;
-  color: var(--panel-faint);
 }
 
 .post {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { getScene } from "@/lib/scenes";
-import { parseTimeMode, type TimeId } from "@/lib/time-of-day";
+import { timeFromDataset, type TimeId } from "@/lib/time-of-day";
 import { seeded, stepWeights, type Weights } from "@/lib/water";
 import { useMotionPrefs } from "@/components/motion/MotionPrefs";
 
@@ -31,10 +31,7 @@ const PETAL_SET = makeMotes(PETALS, 5);
 const DUST_SET = makeMotes(DUST, 9);
 const frac = (v: number) => v - Math.floor(v);
 
-function currentTime(): TimeId {
-  const mode = parseTimeMode(document.documentElement.dataset.time);
-  return mode === "auto" ? "sunset" : mode;
-}
+const currentTime = (): TimeId => timeFromDataset(document.documentElement.dataset.time);
 
 function drawPetal(ctx: CanvasRenderingContext2D, m: Mote, t: number, w: number, h: number, color: string, alpha: number) {
   // petals drift down and to the right across the whole balcony, tumbling as they go

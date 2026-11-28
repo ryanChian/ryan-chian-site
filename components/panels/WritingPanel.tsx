@@ -13,9 +13,8 @@ export function WritingPanel() {
             <span>{p.title}</span>
           </a>
         ))}
-        <span className="spine spine--soon" style={{ height: "62%" }}>
-          <span>soon</span>
-        </span>
+        {/* an unwritten book, waiting for the next post */}
+        <span className="spine spine--blank" style={{ height: "62%" }} />
       </div>
       <ol className="posts">
         {POSTS.map((p) => (

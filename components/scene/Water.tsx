@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { SCENES, type Scene } from "@/lib/scenes";
-import { parseTimeMode, type TimeId } from "@/lib/time-of-day";
+import { timeFromDataset, type TimeId } from "@/lib/time-of-day";
 import { buildStrokes, strokeAt, stepWeights, type Stroke, type Weights } from "@/lib/water";
 import { useMotionPrefs } from "@/components/motion/MotionPrefs";
 
@@ -15,11 +15,7 @@ const STILL_T = 14;
 const CITY_SPAN = Object.freeze({ from: 0.47, to: 0.98 });
 const CITY_COLORS = Object.freeze(["#FFD98A", "#FFC27A", "#FFE9B8", "#B8C2FF"]);
 
-function currentTime(): TimeId {
-  const raw = document.documentElement.dataset.time;
-  const mode = parseTimeMode(raw);
-  return mode === "auto" ? "sunset" : mode;
-}
+const currentTime = (): TimeId => timeFromDataset(document.documentElement.dataset.time);
 
 type Ctx = CanvasRenderingContext2D;
 
