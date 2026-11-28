@@ -1,0 +1,61 @@
+.site-header {
+  position: fixed;
+  top: 18px;
+  right: var(--gutter);
+  z-index: 40;
+}
+
+.pill-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.pill-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--glass-edge);
+}
+
+.time-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.time-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream-dim);
+  font: 500 13px/1 var(--font-ui);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease-out,
+    color 0.25s ease-out;
+}
+.time-btn:hover {
+  color: var(--cream);
+  background: rgb(255 246 236 / 0.1);
+}
+.time-btn[aria-pressed="true"] {
+  color: var(--night-ink);
+  background: var(--cream);
+}
+/* In auto, the painting the clock picked gets a small dot under its icon. */
+.time-btn[data-current="true"][aria-pressed="false"] {
+  color: var(--cream);
+  background-image: radial-gradient(circle at 50% 88%, var(--sparkle-0) 2px, transparent 2.5px);
+}

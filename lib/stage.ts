@@ -1,0 +1,42 @@
+/**
+ * The scene is laid out on a "stage" with the foreground painting's proportions. Every layer is positioned
+ * in fractions of the stage, so the skyline, the water and the clickable objects stay registered at any size.
+ */
+export const FOREGROUND = Object.freeze({ width: 1672, height: 941 });
+
+/** Where the bay's waterline sits, as a fraction of stage height (matches the reference composition). */
+export const HORIZON = 0.672;
+
+/** The skyline is drawn a little wider than the stage so pointer parallax never shows its edges. */
+export const SKYLINE_SCALE = 1.1;
+
+export type Box = Readonly<{ left: number; top: number; width: number; height: number }>;
+
+type Painting = Readonly<{ width: number; height: number; horizon: number }>;
+
+/** Skyline position in stage fractions (left/width of stage width, top/height of stage height). */
+export function skylineBox(painting: Painting): Box {
+  const stageAspect = FOREGROUND.width / FOREGROUND.height;
+  const height = (SKYLINE_SCALE * stageAspect * painting.height) / painting.width;
+  return { left: (1 - SKYLINE_SCALE) / 2, top: HORIZON - painting.horizon * height, width: SKYLINE_SCALE, height };
+}
+
+/** Upper half of the left plant, lifted into its own layer so it can sway. Must match scripts/build-scene.mjs. */
+export const PLANT_LEFT: Box = Object.freeze({ left: 0, top: 340, width: 200, height: 338 });
+
+/** Pendant lamp bulb, in foreground pixels. */
+export const LAMP_BULB = Object.freeze({ x: 1568, y: 250 });
+
+/** Converts a box in foreground pixels to CSS percentages of the stage. */
+export function toStagePercent(box: Box): Readonly<{ left: string; top: string; width: string; height: string }> {
+  const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+  return {
+    left: pct(box.left, FOREGROUND.width),
+    top: pct(box.top, FOREGROUND.height),
+    width: pct(box.width, FOREGROUND.width),
+    height: pct(box.height, FOREGROUND.height),
+  };
+}
+
+/** Height (foreground px) of the generated roof that continues above the painting. Matches scripts/build-scene.mjs. */
+export const ROOF_EXTENSION_HEIGHT = 520;

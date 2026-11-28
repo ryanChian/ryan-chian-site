@@ -1,0 +1,139 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const html = (page: Page) => page.locator("html");
+
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  return errors;
+}
+
+const opacityOf = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => Number(getComputedStyle(el).opacity));
+
+test.describe("scene", () => {
+  test("loads with no errors, no overflow and no Next error overlay", async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-time", /sunrise|sunset|night/);
+    await expect(page.locator("nextjs-portal")).toHaveCount(0);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("shows the name and subtitle as real text", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Ryan Chian" })).toBeVisible();
+    await expect(page.locator(".hero-subtitle .sr-only")).toHaveText("Artificial Intelligence for Business @ USC Marshall & Viterbi");
+  });
+
+  test("paints the skyline behind the balcony", async ({ page }) => {
+    await page.goto("/");
+    for (const src of ["/scene/foreground.webp", "/scene/roof.webp"]) {
+      const img = page.locator(`img[src="${src}"]`);
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    }
+    const time = await html(page).getAttribute("data-time");
+    await expect.poll(() => opacityOf(page, `.skyline[data-scene="${time}"]`)).toBeGreaterThan(0.99);
+    const painting = page.locator(`.skyline[data-scene="${time}"] .skyline-img`);
+    await expect.poll(() => painting.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  });
+});
+
+test.describe("time of day", () => {
+  test("mornings follow the visitor's clock to sunrise", async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 5, 1, 8, 15) });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-time", "sunrise");
+  });
+
+  test("after 6pm it is night", async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 5, 1, 21, 0) });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-time", "night");
+  });
+
+  test("the toggle switches the painting, survives a reload, and Auto goes back to the clock", async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 5, 1, 8, 15) });
+    await page.goto("/");
+    const night = page.getByRole("button", { name: "Night" });
+    await night.click();
+    await expect(html(page)).toHaveAttribute("data-time", "night");
+    await expect(night).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(html(page)).toHaveAttribute("data-time", "night");
+    await page.getByRole("button", { name: "Auto" }).click();
+    await expect(html(page)).toHaveAttribute("data-time", "sunrise");
+  });
+
+  test("crossfades rather than cutting", async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 5, 1, 8, 15) });
+    await page.goto("/");
+    const sunrise = '.skyline[data-scene="sunrise"]';
+    await expect.poll(() => opacityOf(page, sunrise)).toBe(1);
+    await page.getByRole("button", { name: "Sunset" }).click();
+    // partway through the fade both paintings are visible
+    await expect.poll(() => opacityOf(page, sunrise), { intervals: [50] }).toBeLessThan(0.95);
+    const mid = await opacityOf(page, sunrise);
+    expect(mid).toBeGreaterThan(0.05);
+    await expect.poll(() => opacityOf(page, sunrise), { timeout: 5000 }).toBe(0);
+  });
+});
+
+test.describe("motion", () => {
+  test("can be paused and resumed from the keyboard", async ({ page }) => {
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-motion", "on");
+    const toggle = page.getByRole("button", { name: "Pause motion" });
+    await toggle.focus();
+    await page.keyboard.press("Space");
+    await expect(html(page)).toHaveAttribute("data-motion", "off");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Space");
+    await expect(html(page)).toHaveAttribute("data-motion", "on");
+  });
+});
+
+test.describe("custom cursor", () => {
+  test("replaces the mouse cursor on desktop and stays off on touch", async ({ page, isMobile }) => {
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-motion", /on|off/);
+    if (isMobile) {
+      await expect(html(page)).not.toHaveClass(/has-custom-cursor/);
+      await expect(page.locator(".cursor-layer")).toHaveCount(0);
+      return;
+    }
+    await page.mouse.move(400, 300);
+    await page.mouse.move(460, 320, { steps: 5 });
+    await expect(html(page)).toHaveClass(/has-custom-cursor/);
+    await expect(page.locator(".cursor-layer")).toHaveAttribute("data-visible", "true");
+  });
+
+  test("snaps to buttons", async ({ page, isMobile }) => {
+    test.skip(isMobile, "no custom cursor on touch");
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-motion", "on");
+    const box = await page.getByRole("button", { name: "Auto" }).boundingBox();
+    if (!box) throw new Error("toggle not laid out");
+    await page.mouse.move(box.x - 40, box.y + 80);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
+    await expect(page.locator(".cursor-layer")).toHaveAttribute("data-mode", "link");
+  });
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("renders calmly: no pause control, native cursor, lights already on at night", async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 5, 1, 22, 0) });
+    await page.goto("/");
+    await expect(html(page)).toHaveAttribute("data-motion", "off");
+    await expect(page.getByRole("button", { name: /pause motion/i })).toHaveCount(0);
+    await expect(html(page)).not.toHaveClass(/has-custom-cursor/);
+    await expect.poll(() => opacityOf(page, ".skyline-lights")).toBe(1);
+    await expect.poll(() => page.locator(".fg-plant-img").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  });
+});

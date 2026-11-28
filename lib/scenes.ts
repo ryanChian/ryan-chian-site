@@ -1,109 +1,122 @@
-import { clamp } from "./math";
+import type { TimeId } from "./time-of-day";
 
-export type BackdropId = "sunrise" | "sunset" | "night";
+/** CSS filter values for the foreground at this time of day. Same functions every time so they crossfade. */
+export type Grade = Readonly<{ brightness: number; saturate: number; hue: number; sepia: number }>;
 
-export type Backdrop = Readonly<{
-  id: BackdropId;
+export type Scene = Readonly<{
+  id: TimeId;
+  label: string;
   src: string;
-  /** Natural width / height of the painting. */
-  aspect: number;
-  /** Sky color for the top of the screen, above the painting. */
+  /** Natural size of the painting. */
+  width: number;
+  height: number;
+  /** Waterline, as a fraction of the painting's height. */
+  horizon: number;
+  /** Sun or moon, as fractions of the painting. Its reflection runs straight down from here. */
+  light: Readonly<{ x: number; y: number; isMoon: boolean }>;
+  /** Top of the screen. */
   zenith: string;
-  /** The painting's own top-row color; the sky gradient lands on it so the seam disappears. */
+  /** The painting's own top-row color; the sky gradient lands on it so there is no seam. */
   imageTop: string;
-  /** Text and fill color that reads on this sky. */
-  ink: string;
-  /** Line color taken from the painting's outlines. */
-  outline: string;
-  /** Colors sampled from the painting, used for sparkles and the cursor trail. */
-  sparkle: readonly string[];
-  /** Drawn cloud fill, top and bottom, matching the painting's own clouds. */
+  /** The painting's bottom-row water, and a deeper tone for the bay closer to the balcony. */
+  water: string;
+  waterDeep: string;
+  /** Reflection of the sun or moon on the water. */
+  glint: string;
+  /** Light catching the crest of each wave. */
+  ripple: string;
+  /** Outline color sampled from the painting. */
+  line: string;
   cloudTop: string;
   cloudBottom: string;
+  /** Cursor trail, sparkles and petals. */
+  sparkle: readonly string[];
+  grade: Grade;
+  /** Color washed over the foreground, and how strongly. */
+  tint: string;
+  tintStrength: number;
+  isLampOn: boolean;
+  /** Window and bridge light layers that switch on one group at a time. */
+  lights: readonly string[];
 }>;
 
-export type BackdropStop = Readonly<{
-  id: BackdropId;
-  /** Scroll position, in viewport heights, where this backdrop is fully shown. */
-  at: number;
-  /** How many viewport heights it stays fully shown before blending into the next one. */
-  hold: number;
-}>;
-
-export const BACKDROPS: readonly Backdrop[] = Object.freeze([
+export const SCENES: readonly Scene[] = Object.freeze([
   Object.freeze({
     id: "sunrise",
-    src: "/scenes/sunrise.webp",
-    aspect: 2114 / 392,
-    zenith: "#9675C3",
-    imageTop: "#AC77BB",
-    ink: "#FFF4E6",
-    outline: "#352171",
-    sparkle: Object.freeze(["#FDE7B3", "#FA8B94", "#FDA582", "#FFF4E6"]),
+    label: "Sunrise",
+    src: "/scene/sunrise.webp",
+    width: 2114,
+    height: 392,
+    horizon: 344 / 392,
+    light: Object.freeze({ x: 0.32, y: 0.71, isMoon: false }),
+    zenith: "#8E6FC0",
+    imageTop: "#AD76B9",
+    water: "#9460A7",
+    waterDeep: "#6E4A93",
+    glint: "#FFD9A0",
+    ripple: "#E7A9CF",
+    line: "#352171",
     cloudTop: "#FFDCC0",
     cloudBottom: "#F9A2B3",
+    sparkle: Object.freeze(["#FDE7B3", "#FA8B94", "#FDA582", "#FFF4E6"]),
+    grade: Object.freeze({ brightness: 1.14, saturate: 0.92, hue: 0, sepia: 0.06 }),
+    tint: "#FFE6D6",
+    tintStrength: 0.22,
+    isLampOn: false,
+    lights: Object.freeze([]),
   }),
   Object.freeze({
     id: "sunset",
-    src: "/scenes/sunset.webp",
-    aspect: 2110 / 390,
-    zenith: "#6C8BE6",
-    imageTop: "#8AA5F3",
-    ink: "#FFF6EA",
-    outline: "#362E6F",
-    sparkle: Object.freeze(["#FDE3A8", "#EDC2BF", "#FFF6EA", "#C9B8F2"]),
+    label: "Sunset",
+    src: "/scene/sunset.webp",
+    width: 2110,
+    height: 390,
+    horizon: 332 / 390,
+    light: Object.freeze({ x: 0.32, y: 0.71, isMoon: false }),
+    zenith: "#6683E0",
+    imageTop: "#89A6F3",
+    water: "#A48BC9",
+    waterDeep: "#7A66AC",
+    glint: "#FFE0A6",
+    ripple: "#E9CFEA",
+    line: "#362E6F",
     cloudTop: "#FFF1DC",
     cloudBottom: "#E8C2DE",
+    sparkle: Object.freeze(["#FDE3A8", "#EDC2BF", "#FFF6EA", "#C9B8F2"]),
+    grade: Object.freeze({ brightness: 1.06, saturate: 1.12, hue: -6, sepia: 0.16 }),
+    tint: "#FFB27A",
+    tintStrength: 0.2,
+    isLampOn: false,
+    lights: Object.freeze([]),
   }),
   Object.freeze({
     id: "night",
-    src: "/scenes/night.webp",
-    aspect: 2102 / 380,
-    zenith: "#111A4C",
-    imageTop: "#1B2865",
-    ink: "#FBE7D8",
-    outline: "#08071A",
-    sparkle: Object.freeze(["#FBE7D8", "#FFE29A", "#B9C4FF", "#FFFFFF"]),
+    label: "Night",
+    src: "/scene/night.webp",
+    width: 2102,
+    height: 380,
+    horizon: 336 / 380,
+    light: Object.freeze({ x: 0.23, y: 0.21, isMoon: true }),
+    zenith: "#0E1645",
+    imageTop: "#192764",
+    water: "#353984",
+    waterDeep: "#1F2463",
+    glint: "#FFF0C8",
+    ripple: "#7B86D6",
+    line: "#08071A",
     cloudTop: "#6E66BC",
     cloudBottom: "#47439A",
+    sparkle: Object.freeze(["#FBE7D8", "#FFE29A", "#B9C4FF", "#FFFFFF"]),
+    grade: Object.freeze({ brightness: 0.74, saturate: 0.92, hue: 10, sepia: 0 }),
+    tint: "#3B3BA8",
+    tintStrength: 0.4,
+    isLampOn: true,
+    lights: Object.freeze([0, 1, 2, 3].map((g) => `/scene/night-lights-${g}.webp`)),
   }),
 ]);
 
-export function getBackdrop(id: BackdropId): Backdrop {
-  const found = BACKDROPS.find((b) => b.id === id);
-  if (!found) throw new Error(`Unknown backdrop: ${id}`);
+export function getScene(id: TimeId): Scene {
+  const found = SCENES.find((s) => s.id === id);
+  if (!found) throw new Error(`Unknown scene: ${id}`);
   return found;
-}
-
-/** Sunrise holds through the bio, sunset owns the middle sections, night lands on contact. */
-export const BACKDROP_STOPS: readonly BackdropStop[] = Object.freeze([
-  Object.freeze({ id: "sunrise", at: 0, hold: 1 }),
-  Object.freeze({ id: "sunset", at: 2.4, hold: 0.8 }),
-  Object.freeze({ id: "night", at: 4.4, hold: 0 }),
-]);
-
-export type BackdropWeights = Readonly<Record<BackdropId, number>>;
-
-const ZERO_WEIGHTS: BackdropWeights = Object.freeze({ sunrise: 0, sunset: 0, night: 0 });
-
-/** Opacity of each backdrop at a scroll position (in viewport heights). Weights sum to 1. */
-export function backdropWeights(position: number, stops: readonly BackdropStop[] = BACKDROP_STOPS): BackdropWeights {
-  if (stops.length === 0) throw new RangeError("backdropWeights: needs at least one stop");
-  for (let i = 1; i < stops.length; i++) {
-    if (stops[i].at <= stops[i - 1].at + stops[i - 1].hold) {
-      throw new RangeError("backdropWeights: stops must be sorted and not overlap");
-    }
-  }
-  const first = stops[0];
-  const last = stops[stops.length - 1];
-  const p = clamp(position, first.at, Math.max(first.at, last.at));
-  if (p >= last.at) return { ...ZERO_WEIGHTS, [last.id]: 1 };
-
-  const index = stops.findIndex((s, i) => i < stops.length - 1 && p < stops[i + 1].at);
-  const from = stops[index];
-  const to = stops[index + 1];
-  const blendStart = from.at + from.hold;
-  if (p <= blendStart) return { ...ZERO_WEIGHTS, [from.id]: 1 };
-  const t = (p - blendStart) / (to.at - blendStart);
-  return { ...ZERO_WEIGHTS, [from.id]: 1 - t, [to.id]: t };
 }

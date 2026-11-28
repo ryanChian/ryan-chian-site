@@ -1,58 +1,68 @@
 @import "tailwindcss";
+@import "./styles/scene.css";
+@import "./styles/type.css";
+@import "./styles/chrome.css";
+@import "./styles/cursor.css";
 
 @theme {
-  --font-display: var(--font-fredoka), "Arial Rounded MT Bold", system-ui, sans-serif;
-  --font-ui: var(--font-figtree), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-serif), "Iowan Old Style", Georgia, serif;
+  --font-code: var(--font-mono), ui-monospace, "SF Mono", monospace;
+  --font-ui: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
 
-/* Palette sampled from the sunrise painting. lib/scenes.ts holds the per-backdrop values used in script. */
+/*
+ * Time-of-day colors (--zenith, --water, --sparkle-*, --grade ...) come from lib/theme-css.ts, injected in
+ * <head> and keyed on html[data-time]. They are registered with @property so they crossfade.
+ */
 :root {
-  color-scheme: light;
-  --zenith: #9675c3;
-  --sky: #ac77bb;
-  --pink: #fa8b94;
-  --peach: #fda582;
-  --sun: #fde7b3;
-  --cream: #fff4e6;
-  --outline: #352171;
-  --ink-deep: #24145a;
-  --building: #5a3b80;
-  --water: #9761a2;
-  /* drawn-overlay colors; Backdrop.tsx swaps these for the backdrop that dominates the scroll position */
-  --line: var(--outline);
-  --cloud-top: #ffdcc0;
-  --cloud-bottom: #f9a2b3;
-  --sparkle-0: #fde7b3;
-  --sparkle-1: #fa8b94;
-  --sparkle-2: #fda582;
-  --sparkle-3: #fff4e6;
+  color-scheme: dark;
+  --cream: #fff6ec;
+  --cream-dim: rgb(255 246 236 / 0.78);
+  --night-ink: #141038;
+  --glass: rgb(26 22 72 / 0.42);
+  --glass-edge: rgb(255 246 236 / 0.22);
   --gutter: clamp(16px, 4vw, 48px);
-  --gutter-wide: clamp(16px, 7vw, 128px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --fade-time: 1.6s;
 }
 
 html {
-  background: var(--water);
-  scrollbar-color: var(--outline) var(--sky);
+  background: var(--zenith);
+  transition:
+    --zenith var(--fade-time) ease-in-out,
+    --image-top var(--fade-time) ease-in-out,
+    --water var(--fade-time) ease-in-out,
+    --water-deep var(--fade-time) ease-in-out,
+    --line var(--fade-time) ease-in-out,
+    --cloud-top var(--fade-time) ease-in-out,
+    --cloud-bottom var(--fade-time) ease-in-out,
+    --tint var(--fade-time) ease-in-out,
+    --tint-strength var(--fade-time) ease-in-out,
+    --strip-top var(--fade-time) ease-in-out,
+    --sparkle-0 var(--fade-time) ease-in-out,
+    --sparkle-1 var(--fade-time) ease-in-out,
+    --sparkle-2 var(--fade-time) ease-in-out,
+    --sparkle-3 var(--fade-time) ease-in-out;
 }
 
 body {
   margin: 0;
   min-height: 100svh;
-  background: var(--water);
-  color: var(--outline);
+  overflow: hidden;
+  background: var(--zenith);
+  color: var(--cream);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
 }
 
 ::selection {
-  background: var(--sun);
-  color: var(--outline);
+  background: var(--sparkle-0);
+  color: var(--night-ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--outline);
-  outline-offset: 4px;
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
   border-radius: 999px;
 }
 
@@ -68,583 +78,20 @@ body {
   border: 0;
 }
 
-.has-custom-cursor,
-.has-custom-cursor * {
-  cursor: none !important;
-}
-
 .skip-link {
   position: fixed;
   left: var(--gutter);
   top: -100px;
   z-index: 100;
-  padding: 10px 18px;
-  border: 2px solid var(--outline);
+  padding: 10px 16px;
   border-radius: 999px;
   background: var(--cream);
-  color: var(--outline);
-  font-family: var(--font-display);
+  color: var(--night-ink);
   font-weight: 600;
+  text-decoration: none;
 }
 .skip-link:focus {
   top: 16px;
-}
-
-/* ---------- Painted backdrop ---------- */
-
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  container-type: size;
-  pointer-events: none;
-}
-
-.backdrop-layer {
-  /* painting height: at least 36% of the screen, and never narrower than the screen */
-  --h: max(36cqh, calc(100cqw / var(--aspect)));
-  --w: calc(var(--h) * var(--aspect));
-  /* which point of the painting stays centered when it is wider than the screen */
-  --anchor: 0.55;
-  position: absolute;
-  inset: 0;
-}
-
-.backdrop-sky {
-  position: absolute;
-  inset: 0;
-  /* lands exactly on the painting's top-row color where the painting starts, then holds it underneath */
-  background: linear-gradient(180deg, var(--zenith) 0, var(--image-top) calc(100cqh - var(--h)), var(--image-top) 100%);
-}
-
-.skyline {
-  position: absolute;
-  bottom: 0;
-  height: var(--h);
-  width: var(--w);
-  left: clamp(calc(100cqw - var(--w)), calc(50cqw - var(--anchor) * var(--w)), 0px);
-}
-
-.skyline-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-  /* fade the painting's top edge into the extended sky so there is no seam */
-  mask-image: linear-gradient(180deg, transparent 0, #000 14%);
-}
-
-@media (max-width: 767px) {
-  .backdrop-layer {
-    /* the paintings are 392px tall; this caps the upscale so they stay crisp, and frames the sun */
-    --h: max(34cqh, calc(100cqw / var(--aspect)));
-    --anchor: 0.36;
-  }
-}
-
-.sky-life,
-.water-life {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.sky-cloud {
-  position: absolute;
-  left: 0;
-  width: 100%;
-}
-
-.sky-cloud-drift {
-  width: max-content;
-  animation: cloud-drift linear infinite;
-}
-
-.cloud-top {
-  stop-color: var(--cloud-top);
-  transition: stop-color 0.9s ease-out;
-}
-.cloud-bottom {
-  stop-color: var(--cloud-bottom);
-  transition: stop-color 0.9s ease-out;
-}
-
-.sky-cloud svg {
-  display: block;
-  height: auto;
-}
-
-@keyframes cloud-drift {
-  from {
-    transform: translateX(-32vw);
-  }
-  to {
-    transform: translateX(112vw);
-  }
-}
-
-.flock {
-  position: absolute;
-  left: 0;
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  animation: flock-fly linear infinite;
-}
-
-.bird {
-  width: 34px;
-  height: 17px;
-  overflow: visible;
-}
-.bird:nth-child(2) {
-  margin-top: 14px;
-  width: 29px;
-}
-.bird:nth-child(3) {
-  margin-top: 4px;
-  width: 25px;
-}
-
-.bird-wings {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: flap 0.42s ease-in-out infinite alternate;
-}
-.bird:nth-child(2) .bird-wings {
-  animation-delay: -0.15s;
-}
-.bird:nth-child(3) .bird-wings {
-  animation-delay: -0.3s;
-}
-
-@keyframes flap {
-  from {
-    transform: scaleY(1);
-  }
-  to {
-    /* wings come down but never flatten, so the V always reads as a bird */
-    transform: scaleY(0.4) translateY(3px);
-  }
-}
-
-@keyframes flock-fly {
-  0% {
-    transform: translate(-12vw, 0);
-  }
-  35% {
-    transform: translate(30vw, -3vh);
-  }
-  70% {
-    transform: translate(72vw, 1vh);
-  }
-  100% {
-    transform: translate(112vw, -4vh);
-  }
-}
-
-.glint {
-  position: absolute;
-  height: 0.7%;
-  min-height: 2px;
-  border-radius: 99px;
-  opacity: 0;
-  transform-origin: center;
-  animation: glint ease-in-out infinite;
-}
-
-@keyframes glint {
-  0%,
-  100% {
-    opacity: 0;
-    transform: scaleX(0.3);
-  }
-  50% {
-    opacity: var(--peak, 0.95);
-    transform: scaleX(1);
-  }
-}
-
-.glint--dim {
-  --peak: 0.5;
-  height: 0.45%;
-}
-
-.sun-glow {
-  position: absolute;
-  width: 18%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(253 231 179 / 0.55), rgb(253 165 130 / 0.18) 55%, rgb(253 165 130 / 0));
-  mix-blend-mode: screen;
-  animation: sun-breathe 7s ease-in-out infinite;
-}
-
-@keyframes sun-breathe {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-}
-
-/* ---------- Floating sparkles and puffs ---------- */
-
-.floating-bits {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.floating-bit {
-  position: absolute;
-  will-change: transform;
-}
-
-.floating-bit svg {
-  display: block;
-  height: auto;
-}
-
-.floating-bit--puff {
-  opacity: 0.9;
-}
-
-/* ---------- Mascot ---------- */
-
-.mascot {
-  position: fixed;
-  left: 0;
-  top: 0;
-  height: 60svh;
-  z-index: 10;
-  aspect-ratio: 1199 / 1312;
-  translate: -50% -100%;
-  pointer-events: none;
-}
-
-.mascot-entrance,
-.mascot-lean,
-.mascot-sway,
-.mascot-bob,
-.mascot-breathe,
-.mascot-art {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 100%;
-}
-
-.mascot-art img,
-.eyelids {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-}
-
-.mascot-sway {
-  animation: mascot-sway 6.4s ease-in-out infinite;
-}
-.mascot-bob {
-  animation: mascot-bob 2.8s ease-in-out infinite;
-}
-.mascot-breathe {
-  animation: mascot-breathe 2.8s ease-in-out infinite;
-}
-
-.mascot-shadow {
-  position: absolute;
-  left: 27%;
-  width: 46%;
-  bottom: -1.6%;
-  height: 4.4%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(53 33 113 / 0.42), rgb(53 33 113 / 0));
-  animation: mascot-shadow 2.8s ease-in-out infinite;
-}
-
-@keyframes mascot-sway {
-  0%,
-  100% {
-    transform: rotate(-1.1deg);
-  }
-  50% {
-    transform: rotate(1.1deg);
-  }
-}
-
-@keyframes mascot-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-2.4%);
-  }
-}
-
-/* squash at the bottom of the bob, stretch at the top: reads as breathing */
-@keyframes mascot-breathe {
-  0%,
-  100% {
-    transform: scale(1.014, 0.986);
-  }
-  50% {
-    transform: scale(0.99, 1.018);
-  }
-}
-
-@keyframes mascot-shadow {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(0.86);
-    opacity: 0.7;
-  }
-}
-
-/* ---------- Kinetic type ---------- */
-
-.kinetic {
-  margin: 0;
-}
-
-.kinetic-word {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.kinetic-enter,
-.kinetic-wave,
-.kinetic-glyph {
-  display: inline-block;
-}
-
-.kinetic-wave {
-  --amp: 0.045em;
-  animation: letter-float 1.7s ease-in-out infinite alternate;
-  animation-delay: calc(var(--i) * -0.16s);
-}
-
-.kinetic-glyph {
-  transition: color 0.25s ease-out;
-}
-.kinetic-glyph:hover {
-  color: var(--sun);
-}
-
-@keyframes letter-float {
-  from {
-    transform: translateY(calc(var(--amp) * -1));
-  }
-  to {
-    transform: translateY(var(--amp));
-  }
-}
-
-/* ---------- Chrome ---------- */
-
-.site-header {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 50;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--gutter);
-  pointer-events: none;
-}
-.site-header > * {
-  pointer-events: auto;
-}
-
-.chip {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 2px solid var(--outline);
-  border-radius: 999px;
-  background: var(--cream);
-  color: var(--outline);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 17px;
-  line-height: 1;
-  text-decoration: none;
-  box-shadow: 0 4px 12px rgb(53 33 113 / 0.22);
-  transition:
-    transform 0.2s ease-out,
-    box-shadow 0.2s ease-out,
-    background-color 0.2s ease-out;
-}
-.chip:hover {
-  background: var(--sun);
-}
-.chip:active {
-  transform: scale(0.94);
-  box-shadow: 0 2px 6px rgb(53 33 113 / 0.22);
-}
-.chip--logo span {
-  translate: 0 -1px;
-}
-
-/* ---------- Sections ---------- */
-
-main {
-  position: relative;
-  z-index: 20;
-}
-
-.section {
-  position: relative;
-  min-height: 100svh;
-}
-
-.hero {
-  height: 100svh;
-  min-height: 520px;
-}
-
-.hero-copy {
-  position: absolute;
-  left: var(--gutter-wide);
-  top: 17svh;
-  max-width: min(64vw, 980px);
-}
-
-.hero-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(3.6rem, 10.4vw, 10rem);
-  line-height: 0.95;
-  letter-spacing: -0.01em;
-  color: var(--cream);
-  /* weight comes from the outline alone, drawn like the paintings' line work */
-  -webkit-text-stroke: 0.07em var(--outline);
-  paint-order: stroke fill;
-  text-shadow: 0 0.12em 0.3em rgb(53 33 113 / 0.2);
-}
-
-.hero-subtitle {
-  margin-top: clamp(14px, 2.4svh, 26px);
-  padding-left: 0.2em;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.25rem, 2.1vw, 1.95rem);
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  /* 4.2:1 or better on the sky behind it; 700 weight keeps it large text at its smallest size */
-  color: var(--ink-deep);
-}
-.hero-subtitle .kinetic-wave {
-  --amp: 0.06em;
-}
-
-@media (max-width: 767px) {
-  .hero-copy {
-    left: var(--gutter);
-    right: var(--gutter);
-    top: 13svh;
-    max-width: none;
-    text-align: center;
-  }
-  .hero-title {
-    font-size: clamp(3.4rem, 19vw, 6rem);
-  }
-  .hero-subtitle {
-    padding-left: 0;
-  }
-}
-
-/* ---------- Cursor ---------- */
-
-.cursor-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease-out;
-}
-.cursor-layer[data-visible="true"] {
-  opacity: 1;
-}
-
-.sparkle-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.cursor-dot {
-  position: absolute;
-  left: -4px;
-  top: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--cream);
-  box-shadow:
-    0 0 8px 2px rgb(253 231 179 / 0.95),
-    0 0 22px 6px rgb(250 139 148 / 0.45);
-  transition: opacity 0.2s ease-out;
-}
-
-.cursor-ring {
-  position: absolute;
-  left: 0;
-  top: 0;
-  translate: -50% -50%;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid rgb(255 244 230 / 0.95);
-  border-radius: 50%;
-  box-shadow:
-    0 0 14px rgb(253 231 179 / 0.55),
-    inset 0 0 10px rgb(253 231 179 / 0.25);
-  transition:
-    background-color 0.25s ease-out,
-    border-color 0.25s ease-out;
-}
-
-.cursor-label {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--outline);
-  opacity: 0;
-  transform: scale(0.6);
-  transition:
-    opacity 0.2s ease-out,
-    transform 0.25s ease-out;
-}
-
-.cursor-layer[data-mode="link"] .cursor-ring {
-  background: rgb(255 244 230 / 0.18);
-}
-.cursor-layer[data-mode="card"] .cursor-ring {
-  background: var(--cream);
-  border: 2px solid var(--outline);
-}
-.cursor-layer[data-mode="card"] .cursor-label {
-  opacity: 1;
-  transform: scale(1);
-}
-.cursor-layer[data-mode="card"] .cursor-dot {
-  opacity: 0;
 }
 
 /* ---------- Motion preferences ---------- */
@@ -654,6 +101,9 @@ html[data-motion="off"] .anim {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    --fade-time: 0.01s;
+  }
   .anim {
     animation: none !important;
   }

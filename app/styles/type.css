@@ -1,0 +1,83 @@
+.kinetic {
+  margin: 0;
+}
+.kinetic-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.kinetic-enter,
+.kinetic-wave,
+.kinetic-glyph {
+  display: inline-block;
+}
+.kinetic-wave {
+  --amp: 0.035em;
+  animation: letter-float 2.2s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.18s);
+}
+.kinetic-glyph {
+  /* --near (0 to 1) is set from script as the pointer approaches */
+  translate: 0 calc(var(--near, 0) * var(--reach, 0.08em) * -1);
+  transition:
+    translate 0.35s var(--ease-out),
+    color 0.3s ease-out;
+}
+.kinetic-glyph:hover {
+  color: var(--sparkle-0);
+}
+@keyframes letter-float {
+  from {
+    transform: translateY(calc(var(--amp) * -1));
+  }
+  to {
+    transform: translateY(var(--amp));
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: fixed;
+  left: clamp(20px, 8.5vw, 150px);
+  top: clamp(96px, 19vh, 220px);
+  z-index: 10;
+  max-width: min(46rem, 60vw);
+  pointer-events: none;
+}
+.hero > * {
+  pointer-events: auto;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(4rem, 9.6vw, 10rem);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  color: var(--cream);
+  text-shadow: 0 2px 24px rgb(20 16 56 / 0.28);
+}
+.hero-subtitle {
+  margin-top: clamp(14px, 1.6vw, 24px);
+  font-family: var(--font-code);
+  font-size: clamp(0.82rem, 1.15vw, 1.08rem);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  color: var(--cream-dim);
+  text-shadow: 0 1px 12px rgb(20 16 56 / 0.35);
+}
+.hero-subtitle .kinetic-wave {
+  --amp: 0.06em;
+}
+
+@media (orientation: portrait) and (max-width: 599px) {
+  /* stays left of the lamp cord and shade */
+  .hero {
+    left: 20px;
+    top: 84px;
+    max-width: 58vw;
+  }
+  .hero-title {
+    font-size: clamp(2.9rem, 14vw, 4.4rem);
+  }
+}

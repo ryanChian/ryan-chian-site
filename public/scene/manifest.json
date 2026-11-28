@@ -1,0 +1,66 @@
+[
+  {
+    "file": "public/scene/foreground.webp",
+    "width": 1672,
+    "height": 941,
+    "kb": 92,
+    "source": {
+      "width": 1672,
+      "height": 941
+    }
+  },
+  {
+    "file": "public/scene/plant-left.webp",
+    "width": 200,
+    "height": 338,
+    "kb": 29
+  },
+  {
+    "file": "public/scene/roof.webp",
+    "width": 1672,
+    "height": 520,
+    "kb": 17
+  },
+  {
+    "file": "public/scene/sunrise.webp",
+    "width": 2114,
+    "height": 392,
+    "kb": 50
+  },
+  {
+    "file": "public/scene/sunset.webp",
+    "width": 2110,
+    "height": 390,
+    "kb": 50
+  },
+  {
+    "file": "public/scene/night.webp",
+    "width": 2102,
+    "height": 380,
+    "kb": 42
+  },
+  {
+    "file": "public/scene/night-lights-0.webp",
+    "width": 2102,
+    "height": 380,
+    "kb": 10
+  },
+  {
+    "file": "public/scene/night-lights-1.webp",
+    "width": 2102,
+    "height": 380,
+    "kb": 9
+  },
+  {
+    "file": "public/scene/night-lights-2.webp",
+    "width": 2102,
+    "height": 380,
+    "kb": 9
+  },
+  {
+    "file": "public/scene/night-lights-3.webp",
+    "width": 2102,
+    "height": 380,
+    "kb": 9
+  }
+]
