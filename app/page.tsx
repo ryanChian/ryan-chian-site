@@ -7,8 +7,10 @@ import { PanelProvider } from "@/components/panels/PanelContext";
 import { PointerProvider } from "@/components/pointer/PointerProvider";
 import { Scene } from "@/components/scene/Scene";
 import { TimeProvider } from "@/components/time/TimeProvider";
+import { readPosts, toMeta } from "@/lib/writing";
 
 export default function Home() {
+  const posts = readPosts().map(toMeta);
   return (
     <MotionPrefsProvider>
       <TimeProvider>
@@ -22,7 +24,7 @@ export default function Home() {
               <Hero />
               <Scene />
             </main>
-            <PanelHost />
+            <PanelHost posts={posts} />
             <Cursor />
           </PanelProvider>
         </PointerProvider>

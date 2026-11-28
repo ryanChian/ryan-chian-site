@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CONTACT, POSTS, PROJECTS, safeHref } from "@/lib/content";
+import { ABOUT, CONTACT, INTERESTS, PROJECTS, safeHref } from "@/lib/content";
 
 describe("content", () => {
   test("every project has the fields the panel shows", () => {
@@ -8,8 +8,8 @@ describe("content", () => {
       expect(p.tags.length).toBeGreaterThan(0);
     }
   });
-  test("lists AlphaWave, Bloop and Folio in that order, numbered in the meta line", () => {
-    expect(PROJECTS.map((p) => p.title)).toEqual(["AlphaWave", "Bloop", "Folio"]);
+  test("lists AlphaWave, Bloop, Folio and The Trojan Horse in that order, numbered in the meta line", () => {
+    expect(PROJECTS.map((p) => p.title)).toEqual(["AlphaWave", "Bloop", "Folio", "The Trojan Horse"]);
     PROJECTS.forEach((p, i) => expect(p.meta).toMatch(new RegExp(`^0${i + 1} · .+ · 2026$`)));
   });
   test("every project links somewhere, and every link is a safe https URL", () => {
@@ -27,11 +27,40 @@ describe("content", () => {
   test("AlphaWave shows the GitHub card for its repo", () => {
     expect(PROJECTS[0].visual).toEqual({ kind: "github", repo: "ryanChian/AlphaWave", href: "https://github.com/ryanChian/AlphaWave" });
   });
-  test("post ids are unique, since the shelf links to them", () => {
-    expect(new Set(POSTS.map((p) => p.id)).size).toBe(POSTS.length);
+  test("The Trojan Horse card uses the given copy, its website and the logo on a dark gradient", () => {
+    const t = PROJECTS[3];
+    expect(t.meta).toBe("04 · Newsletter · 2026");
+    expect(t.oneLiner).toBe("A weekly breakdown of the hidden risks behind tech's biggest deals.");
+    expect(t.description).toBe("The Trojan Horse is an M&A journal I started with a friend, with a weekly deal breakdown. We analyze the hidden risks behind the biggest deals in tech.");
+    expect(t.tags).toEqual(["M&A", "Tech", "Newsletter"]);
+    expect(t.links).toEqual([{ label: "Website", href: "https://trojanhorse.blog" }]);
+    expect(t.visual).toMatchObject({ kind: "image", src: "/projects/trojanhorse.webp", fit: "contain", backdrop: "dark" });
   });
-  test("contact links are either empty placeholders or safe", () => {
-    for (const c of CONTACT) expect(c.href === "" || safeHref(c.href) !== null).toBe(true);
+  test("contact: email (mailto, copyable), LinkedIn and GitHub, all safe", () => {
+    expect(CONTACT.map((c) => [c.label, c.href])).toEqual([
+      ["Email", "mailto:rchian@usc.edu"],
+      ["LinkedIn", "https://linkedin.com/in/ryanchian"],
+      ["GitHub", "https://github.com/ryanChian"],
+    ]);
+    expect(CONTACT[0].copy).toBe("rchian@usc.edu");
+    for (const c of CONTACT) expect(safeHref(c.href)).toBe(c.href);
+  });
+  test("interests are one list in the given order; only the first three have descriptions", () => {
+    expect(INTERESTS.map((i) => i.title)).toEqual(["Basketball", "Golf", "Running", "AI", "Healthcare", "Biotech", "Fintech", "Entrepreneurship & startups"]);
+    expect(INTERESTS.slice(0, 3).map((i) => i.summary)).toEqual([
+      "I love watching, talking about, coaching, and playing the game.",
+      "I picked up golf after my cardiac arrest and went on to play varsity for two years.",
+      "Currently training for a 10K.",
+    ]);
+    for (const i of INTERESTS.slice(3)) expect(i.summary).toBeUndefined();
+    expect(INTERESTS[0].id).toBe("basketball");
+    expect(INTERESTS[1].id).toBe("golf");
+    expect(new Set(INTERESTS.map((i) => i.id)).size).toBe(INTERESTS.length);
+  });
+  test("about has the five given paragraphs", () => {
+    expect(ABOUT.paragraphs).toHaveLength(5);
+    expect(ABOUT.paragraphs[0]).toBe("Hi, I'm Ryan, a freshman at USC studying Artificial Intelligence for Business. I grew up in the Bay Area playing basketball and watching the Warriors.");
+    expect(ABOUT.paragraphs[4]).toBe("I want to keep exploring at the intersection of AI, finance, and biotech. If you're working on something in any of these spaces, I'd love to learn about it.");
   });
 });
 

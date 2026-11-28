@@ -6,8 +6,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 type MotionPrefs = Readonly<{
   /** True when animation should run: no system reduce setting and not paused by the visitor. */
   isMotionOn: boolean;
-  /** True unless paused: the slow cloud drift and water shimmer, light enough to keep under a system reduce setting. */
-  isAmbientOn: boolean;
   isSystemReduced: boolean;
   isPaused: boolean;
   togglePaused: () => void;
@@ -34,19 +32,14 @@ export function MotionPrefsProvider({ children }: Readonly<{ children: React.Rea
   const [isPaused, setIsPaused] = useState(false);
   const togglePaused = useCallback(() => setIsPaused((p) => !p), []);
   const isMotionOn = !isSystemReduced && !isPaused;
-  const isAmbientOn = !isPaused;
 
   useEffect(() => {
     document.documentElement.dataset.motion = isMotionOn ? "on" : "off";
   }, [isMotionOn]);
 
-  useEffect(() => {
-    document.documentElement.dataset.ambient = isAmbientOn ? "on" : "off";
-  }, [isAmbientOn]);
-
   const value = useMemo(
-    () => ({ isMotionOn, isAmbientOn, isSystemReduced, isPaused, togglePaused }),
-    [isMotionOn, isAmbientOn, isSystemReduced, isPaused, togglePaused],
+    () => ({ isMotionOn, isSystemReduced, isPaused, togglePaused }),
+    [isMotionOn, isSystemReduced, isPaused, togglePaused],
   );
 
   return (

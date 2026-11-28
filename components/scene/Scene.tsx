@@ -11,7 +11,6 @@ import { Motes } from "./Motes";
 import { Sky } from "./Sky";
 import { Skyline } from "./Skyline";
 import { Water } from "./Water";
-import { WindowClouds } from "./WindowClouds";
 
 /** Max pointer shift in px. The city moves more than the balcony, which reads as depth. */
 const FAR_DEPTH = 16;
@@ -44,7 +43,6 @@ export function Scene() {
         <motion.div className="stage-layer stage-far" style={{ x: far.x, y: far.y }} aria-hidden="true">
           <div className="water-fill" />
           <Skyline />
-          <WindowClouds />
           <div className="water-box">
             <Water />
           </div>

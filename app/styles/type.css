@@ -71,6 +71,23 @@
 .hero-subtitle .kinetic-wave {
   --amp: 0.06em;
 }
+/* letters brighten toward the time of day's sparkle color and glow as the pointer nears, so it reads as interactive */
+.hero-subtitle .kinetic-glyph {
+  color: color-mix(in oklab, var(--sparkle-0) calc(var(--near, 0) * 100%), var(--cream));
+  text-shadow:
+    0 0 calc(var(--near, 0) * 14px) color-mix(in oklab, var(--sparkle-0) calc(var(--near, 0) * 70%), transparent),
+    0 1px 10px rgb(20 16 56 / 0.35);
+  transition:
+    translate 0.25s var(--ease-out),
+    color 0.2s ease-out,
+    text-shadow 0.2s ease-out;
+}
+.hero-subtitle .kinetic-glyph:hover {
+  color: var(--sparkle-0);
+  text-shadow:
+    0 0 14px color-mix(in oklab, var(--sparkle-0) 70%, transparent),
+    0 1px 10px rgb(20 16 56 / 0.35);
+}
 
 @media (orientation: portrait) and (max-width: 599px) {
   /* stays left of the lamp cord and shade */

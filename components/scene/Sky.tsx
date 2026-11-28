@@ -1,24 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { seeded } from "@/lib/water";
-import { usePointerParallax } from "@/components/hooks/usePointerParallax";
-import { Cloud, type CloudShape } from "./overlays/Cloud";
-
-/** top is the lane on wide screens, phoneTop on portrait phones. */
-type DriftCloud = Readonly<{ top: string; phoneTop: string; width: string; duration: number; delay: number; depth: number; shape: CloudShape; opacity: number }>;
-
-/**
- * Clouds in the open sky above the painting. Far ones are smaller, slower and move less with the pointer.
- * Their lanes keep clear of the hero text: above it on wide screens, between it and the city on phones,
- * so cream letters never sit on a pale cloud.
- */
-const CLOUDS: readonly DriftCloud[] = [
-  { top: "2.5%", phoneTop: "36%", width: "clamp(160px, 16vw, 260px)", duration: 150, delay: -40, depth: 10, shape: 0, opacity: 0.92 },
-  { top: "5%", phoneTop: "42%", width: "clamp(130px, 13vw, 220px)", duration: 105, delay: -70, depth: 14, shape: 3, opacity: 0.95 },
-  { top: "7.5%", phoneTop: "33%", width: "clamp(80px, 7.5vw, 120px)", duration: 230, delay: -20, depth: 6, shape: 4, opacity: 0.8 },
-  { top: "1%", phoneTop: "46%", width: "clamp(110px, 10vw, 170px)", duration: 300, delay: -180, depth: 3, shape: 2, opacity: 0.6 },
-];
 
 type BirdFlight = Readonly<{ top: string; duration: number; delay: number; scale: number }>;
 
@@ -48,18 +30,7 @@ function Bird() {
   );
 }
 
-function CloudLayer({ cloud }: Readonly<{ cloud: DriftCloud }>) {
-  const { x, y } = usePointerParallax(cloud.depth);
-  return (
-    <motion.div className="sky-cloud" style={{ "--lane": cloud.top, "--lane-phone": cloud.phoneTop, x, y } as React.ComponentProps<typeof motion.div>["style"]}>
-      <div className="sky-cloud-drift ambient" style={{ animationDuration: `${cloud.duration}s`, animationDelay: `${cloud.delay}s` }}>
-        <Cloud shape={cloud.shape} style={{ width: cloud.width, opacity: cloud.opacity }} />
-      </div>
-    </motion.div>
-  );
-}
-
-/** Full-screen sky above the painting: gradient, stars at night, drifting clouds, birds by day. */
+/** Full-screen sky above the painting: gradient, stars at night, birds by day. */
 export function Sky() {
   return (
     <div className="sky" aria-hidden="true">
@@ -72,9 +43,6 @@ export function Sky() {
           />
         ))}
       </div>
-      {CLOUDS.map((c) => (
-        <CloudLayer key={`${c.top}-${c.shape}`} cloud={c} />
-      ))}
       <div className="flocks">
         {FLIGHTS.map((f) => (
           <div key={f.top} className="flock anim" style={{ top: f.top, animationDuration: `${f.duration}s`, animationDelay: `${f.delay}s`, scale: f.scale }}>

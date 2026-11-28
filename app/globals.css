@@ -5,6 +5,7 @@
 @import "./styles/hotspots.css";
 @import "./styles/panels.css";
 @import "./styles/cursor.css";
+@import "./styles/writing.css";
 
 @theme {
   --font-display: var(--font-serif), "Iowan Old Style", Georgia, serif;
@@ -100,11 +101,6 @@ body {
 /* ---------- Motion preferences ---------- */
 
 html[data-motion="off"] .anim {
-  animation-play-state: paused !important;
-}
-
-/* the slow cloud drift and water shimmer: kept under a system reduce setting, stopped only by Pause */
-html[data-ambient="off"] .ambient {
   animation-play-state: paused !important;
 }
 

@@ -24,7 +24,7 @@ export function InterestsPanel() {
       {INTERESTS.map((i) => (
         <li key={i.id} id={`interest-${i.id}`} className="interest" data-current={item === i.id}>
           <h3 className="interest-title">{i.title}</h3>
-          <p className="interest-summary">{i.summary}</p>
+          {i.summary && <p className="interest-summary">{i.summary}</p>}
         </li>
       ))}
     </ul>

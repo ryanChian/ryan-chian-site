@@ -6,7 +6,17 @@ export type ProjectLink = Readonly<{ label: string; href: string }>;
 
 /** What sits beside a project's text: a picture, or a GitHub card for projects with no screenshot. */
 export type ProjectVisual =
-  | Readonly<{ kind: "image"; src: string; alt: string; width: number; height: number; /** contain for logos, cover for screenshots */ fit: "cover" | "contain" }>
+  | Readonly<{
+      kind: "image";
+      src: string;
+      alt: string;
+      width: number;
+      height: number;
+      /** contain for logos, cover for screenshots */
+      fit: "cover" | "contain";
+      /** dark: a soft dark gradient behind a logo */
+      backdrop?: "dark";
+    }>
   | Readonly<{ kind: "github"; repo: string; href: string }>;
 
 export type Project = Readonly<{
@@ -20,17 +30,8 @@ export type Project = Readonly<{
   visual: ProjectVisual;
 }>;
 
-export type Post = Readonly<{
-  id: string;
-  title: string;
-  /** Human-readable date, e.g. "Nov 22, 2026". Empty while the post is a placeholder. */
-  date: string;
-  summary: string;
-  /** Spine color on the shelf. */
-  spine: "amber" | "rose" | "sage" | "lilac";
-}>;
-
-export type ContactLink = Readonly<{ label: string; value: string; href: string }>;
+/** copy: text a click-to-copy button puts on the clipboard. */
+export type ContactLink = Readonly<{ label: string; value: string; href: string; copy?: string }>;
 
 export const PROJECTS: readonly Project[] = Object.freeze([
   {
@@ -73,26 +74,39 @@ export const PROJECTS: readonly Project[] = Object.freeze([
     links: [{ label: "GitHub", href: "https://github.com/ryanChian/Folio" }],
     visual: { kind: "image", src: "/projects/folio.webp", alt: "The Folio logo: a white F on a green page with a folded yellow corner.", width: 800, height: 800, fit: "contain" },
   },
-]);
-
-export const POSTS: readonly Post[] = Object.freeze([
-  { id: "post-1", title: "First post", date: "", summary: "One sentence on what the post is about.", spine: "amber" },
-  { id: "post-2", title: "Second post", date: "", summary: "One sentence on what the post is about.", spine: "rose" },
-  { id: "post-3", title: "Third post", date: "", summary: "One sentence on what the post is about.", spine: "sage" },
+  {
+    title: "The Trojan Horse",
+    meta: "04 · Newsletter · 2026",
+    oneLiner: "A weekly breakdown of the hidden risks behind tech's biggest deals.",
+    description: "The Trojan Horse is an M&A journal I started with a friend, with a weekly deal breakdown. We analyze the hidden risks behind the biggest deals in tech.",
+    tags: ["M&A", "Tech", "Newsletter"],
+    links: [{ label: "Website", href: "https://trojanhorse.blog" }],
+    visual: {
+      kind: "image",
+      src: "/projects/trojanhorse.webp",
+      alt: "The Trojan Horse logo: a sketched horse rearing, its body breaking apart into shards.",
+      width: 600,
+      height: 598,
+      fit: "contain",
+      backdrop: "dark",
+    },
+  },
 ]);
 
 export const ABOUT: Readonly<{ paragraphs: readonly string[] }> = Object.freeze({
   paragraphs: [
-    "A few sentences in your own words about who you are and what you care about.",
-    "A second paragraph on what you are working on now and what you would like to hear about.",
+    "Hi, I'm Ryan, a freshman at USC studying Artificial Intelligence for Business. I grew up in the Bay Area playing basketball and watching the Warriors.",
+    "In my freshman year of high school, I went into sudden cardiac arrest during a basketball practice because of a rare heart condition. That sparked my interest in technology because I wanted to learn how AI could improve early detection and patient care. This led me to pursue cardiovascular research at Stanford and machine learning research at Oxford.",
+    "I've also always loved numbers. After 12 years of abacus and math competitions, finance felt like a natural fit, and the summer before college I helped build trading algorithms at a small trading firm.",
+    "Right now, I'm building a macroeconomic trend tool with a wealth management team at Wells Fargo Advisors, developing better M&A workflows with a law firm in LA, and working with a startup that makes ergonomic tools for surgeons.",
+    "I want to keep exploring at the intersection of AI, finance, and biotech. If you're working on something in any of these spaces, I'd love to learn about it.",
   ],
 });
 
-/** Leave href empty while a link is still a placeholder; it shows as plain text, not a dead link. */
 export const CONTACT: readonly ContactLink[] = Object.freeze([
-  { label: "Email", value: "Address goes here", href: "" },
-  { label: "LinkedIn", value: "Profile link goes here", href: "" },
-  { label: "GitHub", value: "Profile link goes here", href: "" },
+  { label: "Email", value: "rchian@usc.edu", href: "mailto:rchian@usc.edu", copy: "rchian@usc.edu" },
+  { label: "LinkedIn", value: "linkedin.com/in/ryanchian", href: "https://linkedin.com/in/ryanchian" },
+  { label: "GitHub", value: "github.com/ryanChian", href: "https://github.com/ryanChian" },
 ]);
 
 const SAFE_SCHEMES = Object.freeze(["https:", "mailto:"]);
@@ -107,10 +121,16 @@ export function safeHref(href: string): string | null {
   }
 }
 
-export type Interest = Readonly<{ id: "basketball" | "golf"; title: string; summary: string }>;
+export type Interest = Readonly<{ id: string; title: string; summary?: string }>;
 
-/** The jersey opens basketball and the golf clubs open golf. Text is placeholder. */
+/** One list. The jersey opens it at basketball and the golf clubs at golf. */
 export const INTERESTS: readonly Interest[] = Object.freeze([
-  { id: "basketball", title: "Basketball", summary: "A few lines on what basketball means to you: who you watch, how you play." },
-  { id: "golf", title: "Golf", summary: "A few lines on golf: how you got into it, where you like to play." },
+  { id: "basketball", title: "Basketball", summary: "I love watching, talking about, coaching, and playing the game." },
+  { id: "golf", title: "Golf", summary: "I picked up golf after my cardiac arrest and went on to play varsity for two years." },
+  { id: "running", title: "Running", summary: "Currently training for a 10K." },
+  { id: "ai", title: "AI" },
+  { id: "healthcare", title: "Healthcare" },
+  { id: "biotech", title: "Biotech" },
+  { id: "fintech", title: "Fintech" },
+  { id: "startups", title: "Entrepreneurship & startups" },
 ]);

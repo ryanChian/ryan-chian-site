@@ -69,7 +69,7 @@ test.describe("interests and hint", () => {
   test("the jersey opens Interests at basketball, the golf clubs at golf", async ({ page, isMobile }) => {
     test.skip(isMobile, "the wall is cropped off on a phone; the nav covers Interests there");
     await page.goto("/");
-    await page.getByRole("button", { name: "Jersey: open Interests" }).click();
+    await page.getByRole("button", { name: "Warriors Jersey: open Interests" }).click();
     const dialog = page.getByRole("dialog", { name: "Interests" });
     await expect(dialog).toBeVisible();
     await expect(dialog.locator("#interest-basketball")).toHaveAttribute("data-current", "true");
@@ -155,12 +155,53 @@ test.describe("panels", () => {
     }
   });
 
-  test("Writing shows posts as spines and as a list", async ({ page }) => {
+  test("Writing with no articles yet shows one 'soon' spine and the empty line, no placeholders", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Writing" }).click();
     const dialog = page.getByRole("dialog", { name: "Writing" });
-    await expect(dialog.locator(".spine")).toHaveCount(4);
-    await expect(dialog.locator(".post")).toHaveCount(3);
+    await expect(dialog.locator(".spine")).toHaveCount(1);
+    await expect(dialog.locator(".spine")).toHaveText("soon");
+    await expect(dialog.getByText("Articles coming soon.")).toBeVisible();
+    await expect(dialog.getByText("First post")).toHaveCount(0);
+  });
+
+  test("Interests is one list of eight in order, descriptions only on the first three", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the wall is cropped off on a phone");
+    await page.goto("/");
+    await page.getByRole("button", { name: "Golf clubs: open Interests" }).click();
+    const dialog = page.getByRole("dialog", { name: "Interests" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".interest-title")).toHaveText(["Basketball", "Golf", "Running", "AI", "Healthcare", "Biotech", "Fintech", "Entrepreneurship & startups"]);
+    await expect(dialog.locator(".interest-summary")).toHaveCount(3);
+    const sizes = await dialog.locator(".interest-title").evaluateAll((els) => els.map((el) => getComputedStyle(el).fontSize));
+    expect(new Set(sizes).size).toBe(1);
+    expect(await dialog.locator(".interest-summary").first().evaluate((el) => getComputedStyle(el).fontStyle)).toBe("italic");
+  });
+
+  test("Contact: email copies to the clipboard with a confirmation, and every link is real", async ({ page, context, browserName }) => {
+    test.skip(browserName !== "chromium", "clipboard permissions are Chromium-only here");
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Contact" }).click();
+    const dialog = page.getByRole("dialog", { name: "Contact" });
+    await expect(dialog.getByRole("link", { name: "rchian@usc.edu" })).toHaveAttribute("href", "mailto:rchian@usc.edu");
+    await expect(dialog.getByRole("link", { name: "linkedin.com/in/ryanchian" })).toHaveAttribute("href", "https://linkedin.com/in/ryanchian");
+    await expect(dialog.getByRole("link", { name: "github.com/ryanChian" })).toHaveAttribute("href", "https://github.com/ryanChian");
+    const copy = dialog.getByRole("button", { name: "Copy email address" });
+    await copy.click();
+    await expect(copy).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("rchian@usc.edu");
+  });
+
+  test("Projects ends with The Trojan Horse, linking to its website", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Projects" }).click();
+    const dialog = page.getByRole("dialog", { name: "Projects" });
+    await expect(dialog.locator(".project-title")).toHaveText(["AlphaWave", "Bloop", "Folio", "The Trojan Horse"]);
+    const card = dialog.locator(".project").nth(3);
+    await expect(card.getByText("04 · Newsletter · 2026")).toBeVisible();
+    await expect(card.getByRole("link", { name: /Website/ })).toHaveAttribute("href", "https://trojanhorse.blog");
+    await expect(card.locator("img")).toHaveAttribute("data-backdrop", "dark");
   });
 
   test("the room behind is inert while a panel is open", async ({ page }) => {

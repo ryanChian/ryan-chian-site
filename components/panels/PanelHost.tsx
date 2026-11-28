@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { hotspotForSection, type SectionId } from "@/lib/hotspots";
+import type { PostMeta } from "@/lib/writing";
 import { AboutPanel } from "./AboutPanel";
 import { ContactPanel } from "./ContactPanel";
 import { InterestsPanel } from "./InterestsPanel";
@@ -11,7 +12,9 @@ import { PanelFrame } from "./PanelFrame";
 import { ProjectsPanel } from "./ProjectsPanel";
 import { WritingPanel } from "./WritingPanel";
 
-const BODIES: Readonly<Record<SectionId, () => React.ReactNode>> = {
+type BodyProps = Readonly<{ posts: readonly PostMeta[] }>;
+
+const BODIES: Readonly<Record<SectionId, (props: BodyProps) => React.ReactNode>> = {
   projects: ProjectsPanel,
   writing: WritingPanel,
   interests: InterestsPanel,
@@ -27,7 +30,8 @@ const PANEL_DELAY_S = 0.34;
  * The open panel, in a native modal dialog: focus is trapped, the room behind goes inert, and Esc or
  * the back button returns to it. The dialog stays open until the exit animation finishes.
  */
-export function PanelHost() {
+/** posts: the articles, read from content/writing at build time by the page. */
+export function PanelHost({ posts }: BodyProps) {
   const { open, close, restoreFocus } = usePanel();
   const dialogRef = useRef<HTMLDialogElement>(null);
   // a click only closes the panel if it both started and ended outside it (not a text-selection drag)
@@ -92,7 +96,7 @@ export function PanelHost() {
                 transition={{ duration: 0.6, ease: EASE, delay: PANEL_DELAY_S }}
               >
                 <PanelFrame title={hotspot.title} onBack={close}>
-                  <Body />
+                  <Body posts={posts} />
                 </PanelFrame>
               </motion.article>
             </div>

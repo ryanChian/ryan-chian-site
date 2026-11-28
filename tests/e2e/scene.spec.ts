@@ -27,7 +27,7 @@ test.describe("scene", () => {
   test("shows the name and subtitle as real text", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Ryan Chian" })).toBeVisible();
-    await expect(page.locator(".hero-subtitle .sr-only")).toHaveText("Artificial Intelligence for Business @ USC Marshall & Viterbi");
+    await expect(page.locator(".hero-subtitle .sr-only")).toHaveText("AI for Business @ USC Marshall & Viterbi | Class of 2030");
   });
 
   test("paints the skyline behind the balcony", async ({ page, isMobile }) => {
@@ -100,6 +100,31 @@ test.describe("time of day", () => {
 });
 
 test.describe("motion", () => {
+  test("has no drifting clouds and no animated water", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".sky-cloud, .window-cloud, .window-cloud-drift")).toHaveCount(0);
+    const water = page.locator(".water-canvas");
+    await expect(water).toHaveCount(1);
+    const frame = () => water.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    const before = await frame();
+    await page.waitForTimeout(1500);
+    expect(await frame()).toBe(before);
+  });
+
+  test("the subtitle reads as interactive: letters lift and brighten under the pointer", async ({ page, isMobile }) => {
+    test.skip(isMobile, "no hover on touch");
+    await page.goto("/");
+    const glyph = page.locator(".hero-subtitle .kinetic-glyph").nth(4);
+    await expect(glyph).toBeVisible();
+    await page.waitForTimeout(3500);
+    const before = await glyph.evaluate((el) => getComputedStyle(el).color);
+    const box = await glyph.boundingBox();
+    if (!box) throw new Error("glyph not laid out");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+    await expect.poll(() => glyph.evaluate((el) => getComputedStyle(el).color)).not.toBe(before);
+    await expect.poll(() => glyph.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(box.y - 3);
+  });
+
   test("can be paused and resumed from the keyboard", async ({ page }) => {
     await page.goto("/");
     await expect(html(page)).toHaveAttribute("data-motion", "on");
@@ -155,23 +180,14 @@ test.describe("custom cursor", () => {
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("renders calmly: pause control kept for the ambient drift, lights already on at night, custom cursor kept on desktop", async ({ page, isMobile }) => {
+  test("renders calmly: no pause control, lights already on at night, custom cursor kept on desktop", async ({ page, isMobile }) => {
     await page.clock.install({ time: new Date(2026, 5, 1, 22, 0) });
     await page.goto("/");
     await expect(html(page)).toHaveAttribute("data-motion", "off");
-    await expect(page.getByRole("button", { name: /pause motion/i })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: /pause motion/i })).toHaveCount(0);
     if (isMobile) await expect(html(page)).not.toHaveClass(/has-custom-cursor/);
     else await expect(html(page)).toHaveClass(/has-custom-cursor/);
     await expect.poll(() => opacityOf(page, ".skyline-lights")).toBe(1);
     await expect.poll(() => page.locator(".fg-plant-img").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
-  });
-
-  test("keeps the slow clouds drifting through the window; Pause stops them", async ({ page }) => {
-    await page.goto("/");
-    const cloud = page.locator(".window-cloud-drift").first();
-    await expect.poll(() => cloud.evaluate((el) => getComputedStyle(el).animationName)).toBe("window-cloud-drift");
-    await expect.poll(() => cloud.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("running");
-    await page.getByRole("button", { name: "Pause motion" }).click();
-    await expect.poll(() => cloud.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("paused");
   });
 });

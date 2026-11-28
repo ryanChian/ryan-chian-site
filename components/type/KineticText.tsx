@@ -17,6 +17,8 @@ type KineticTextProps = Readonly<{
   stagger?: number;
   /** How far, in em, letters near the pointer rise toward it. 0 turns it off. */
   reach?: number;
+  /** How far, in em, the letter under the pointer lifts. */
+  hoverLift?: number;
   /**
    * rise: letters float up and sharpen. flip: each letter flips in on the X axis from a blur.
    * type: letters appear one at a time behind a blinking caret.
@@ -104,7 +106,7 @@ function useProximityLift(reach: number) {
  * Text that rises in letter by letter, then keeps a slow wave running through it. Letters near the pointer
  * lift toward it, and a hovered letter lifts further. Screen readers get the plain text from a hidden copy.
  */
-export function KineticText({ text, as = "p", className, id, delay = 0, stagger = 0.045, reach = 0.08, entrance = "rise" }: KineticTextProps) {
+export function KineticText({ text, as = "p", className, id, delay = 0, stagger = 0.045, reach = 0.08, hoverLift = 0.16, entrance = "rise" }: KineticTextProps) {
   const Tag = as;
   const ref = useProximityLift(reach);
   const words = text.split(" ");
@@ -128,7 +130,7 @@ export function KineticText({ text, as = "p", className, id, delay = 0, stagger 
                   transition={transitionFor(entrance, delay + i * stagger)}
                 >
                   <span className="kinetic-wave anim" style={{ "--i": i } as React.CSSProperties}>
-                    <motion.span className="kinetic-glyph" whileHover={{ y: "-0.16em", scale: 1.05 }} transition={HOVER_SPRING}>
+                    <motion.span className="kinetic-glyph" whileHover={{ y: `-${hoverLift}em`, scale: 1.08 }} transition={HOVER_SPRING}>
                       {char}
                     </motion.span>
                   </span>

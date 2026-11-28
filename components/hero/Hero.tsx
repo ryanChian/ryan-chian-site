@@ -17,7 +17,7 @@ export function Hero() {
         <KineticText as="h1" id="hero-title" className="hero-title" text="Ryan Chian" delay={0.2} stagger={0.075} reach={0.06} entrance="flip" />
       </motion.div>
       <motion.div style={{ x: subtitle.x, y: subtitle.y }}>
-        <KineticText as="p" className="hero-subtitle" text="Artificial Intelligence for Business @ USC Marshall & Viterbi" delay={1.35} stagger={0.026} reach={0.12} entrance="type" />
+        <KineticText as="p" className="hero-subtitle" text="AI for Business @ USC Marshall & Viterbi | Class of 2030" delay={1.35} stagger={0.026} reach={0.32} hoverLift={0.42} entrance="type" />
       </motion.div>
       <RoomHint />
     </motion.section>

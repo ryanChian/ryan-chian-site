@@ -69,40 +69,6 @@ html[data-time="night"] .stars {
   }
 }
 
-.sky-cloud {
-  position: absolute;
-  top: var(--lane);
-  left: 0;
-  width: 100%;
-}
-@media (orientation: portrait) and (max-width: 599px) {
-  .sky-cloud {
-    top: var(--lane-phone);
-  }
-}
-.sky-cloud-drift {
-  width: max-content;
-  animation: cloud-drift linear infinite;
-}
-.sky-cloud svg {
-  display: block;
-  height: auto;
-}
-.cloud-top {
-  stop-color: var(--cloud-top);
-}
-.cloud-bottom {
-  stop-color: var(--cloud-bottom);
-}
-@keyframes cloud-drift {
-  from {
-    transform: translateX(-32vw);
-  }
-  to {
-    transform: translateX(112vw);
-  }
-}
-
 .flocks {
   position: absolute;
   inset: 0;
@@ -259,34 +225,6 @@ html[data-time="night"] .skyline-lights {
 @media (prefers-reduced-motion: reduce) {
   html[data-time="night"] .skyline-lights {
     opacity: 1;
-  }
-}
-
-/* Clouds drifting across the window, over the painted sky. The window frame in front hides their entry and exit. */
-.window-clouds {
-  position: absolute;
-  inset: 0 0 33% 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.window-cloud {
-  position: absolute;
-  left: 0;
-  width: 100%;
-}
-.window-cloud-drift {
-  animation: window-cloud-drift linear infinite;
-}
-.window-cloud-drift svg {
-  display: block;
-  height: auto;
-}
-@keyframes window-cloud-drift {
-  from {
-    transform: translateX(-120%);
-  }
-  to {
-    transform: translateX(calc(var(--sw) + 20%));
   }
 }
 

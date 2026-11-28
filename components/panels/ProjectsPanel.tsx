@@ -15,7 +15,7 @@ function GitHubMark() {
 function ProjectVisual({ project }: Readonly<{ project: Project }>) {
   const v = project.visual;
   if (v.kind === "image") {
-    return <Image className="project-image" data-fit={v.fit} src={v.src} alt={v.alt} width={v.width} height={v.height} sizes="(max-width: 760px) 92vw, 440px" />;
+    return <Image className="project-image" data-fit={v.fit} data-backdrop={v.backdrop} src={v.src} alt={v.alt} width={v.width} height={v.height} sizes="(max-width: 760px) 92vw, 440px" />;
   }
   const href = safeHref(v.href);
   const card = (

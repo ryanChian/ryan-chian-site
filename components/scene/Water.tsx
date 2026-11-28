@@ -3,13 +3,11 @@
 import { useEffect, useRef } from "react";
 import { SCENES, type Scene } from "@/lib/scenes";
 import { timeFromDataset, type TimeId } from "@/lib/time-of-day";
-import { SWELL_DEPTHS, buildStrokes, columnSway, strokeAt, stepWeights, swellOffset, type Stroke, type Weights } from "@/lib/water";
-import { useMotionPrefs } from "@/components/motion/MotionPrefs";
+import { SWELL_DEPTHS, buildStrokes, columnSway, strokeAt, swellOffset, type Stroke } from "@/lib/water";
 
 const STROKES = buildStrokes(20261127);
 const MAX_DPR = 2;
-const CROSSFADE_S = 1.6;
-/** Frame shown when motion is off: a calm, representative moment. */
+/** The one frame drawn: a calm, representative moment. */
 const STILL_T = 14;
 /** The skyline between these points of the painting is the city; its lights reflect below it. */
 const CITY_SPAN = Object.freeze({ from: 0.47, to: 0.98 });
@@ -30,7 +28,7 @@ function drawSwell(ctx: Ctx, t: number, w: number, h: number, scene: Scene, weig
   const SAMPLES = 48;
   ctx.strokeStyle = scene.ripple;
   for (const depth of SWELL_DEPTHS) {
-    ctx.globalAlpha = weight * (0.12 + depth * 0.18);
+    ctx.globalAlpha = weight * (0.07 + depth * 0.13);
     ctx.lineWidth = 0.8 + depth * 1.4;
     ctx.beginPath();
     for (let k = 0; k <= SAMPLES; k++) {
@@ -46,7 +44,7 @@ function drawSwell(ctx: Ctx, t: number, w: number, h: number, scene: Scene, weig
 function drawOpen(ctx: Ctx, s: Stroke, t: number, w: number, h: number, scene: Scene, weight: number) {
   const f = strokeAt(s, t);
   const depth = s.depth;
-  ctx.globalAlpha = weight * f.alpha * (0.26 + 0.45 * depth);
+  ctx.globalAlpha = weight * f.alpha * (0.16 + 0.4 * depth);
   ctx.fillStyle = scene.ripple;
   const len = s.length * w * (0.35 + depth * 1.5) * f.stretch;
   dash(ctx, f.x * w, depth * h + f.lift * (0.6 + depth * 2.6), len, 0.8 + depth * 2);
@@ -90,70 +88,38 @@ function drawScene(ctx: Ctx, scene: Scene, weight: number, t: number, w: number,
 }
 
 /**
- * Light on the bay: wave crests rolling across, the sun's (or moon's) reflection shimmering in a column below
- * it, and at night the city's lights breaking up on the water. Drawn over the painted water, crossfading
- * with the time of day.
+ * Light on the bay: faint wave crests, the sun's (or moon's) reflection in a column below it, and at night
+ * the city's lights on the water. Drawn once over the painted water as a still frame (no animation),
+ * and redrawn when the screen size or the time of day changes.
  */
 export function Water() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { isAmbientOn } = useMotionPrefs();
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    let size = { w: 0, h: 0 };
-    let weights: Weights = { sunrise: 0, sunset: 0, night: 0, [currentTime()]: 1 };
-    const render = (t: number) => {
-      ctx.clearRect(0, 0, size.w, size.h);
-      for (const scene of SCENES) {
-        const weight = weights[scene.id];
-        if (weight > 0.01) drawScene(ctx, scene, weight, t, size.w, size.h);
-      }
-      ctx.globalAlpha = 1;
-    };
-    const still = () => {
-      weights = { sunrise: 0, sunset: 0, night: 0, [currentTime()]: 1 };
-      render(STILL_T);
-    };
-    const resize = () => {
+    const draw = () => {
       const r = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      size = { w: r.width, h: r.height };
       canvas.width = Math.round(r.width * dpr);
       canvas.height = Math.round(r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // resizing clears the canvas; with motion off nothing else would repaint it
-      if (!isAmbientOn) still();
+      ctx.clearRect(0, 0, r.width, r.height);
+      const scene = SCENES.find((sc) => sc.id === currentTime());
+      if (scene) drawScene(ctx, scene, 1, STILL_T, r.width, r.height);
+      ctx.globalAlpha = 1;
     };
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-
-    if (!isAmbientOn) {
-      const watch = new MutationObserver(still);
-      watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-time"] });
-      return () => {
-        observer.disconnect();
-        watch.disconnect();
-      };
-    }
-
-    let frame = 0;
-    let last = performance.now();
-    const loop = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.1);
-      last = now;
-      weights = stepWeights(weights, currentTime(), dt, CROSSFADE_S);
-      render(now / 1000);
-      frame = requestAnimationFrame(loop);
-    };
-    frame = requestAnimationFrame(loop);
+    draw();
+    const resize = new ResizeObserver(draw);
+    resize.observe(canvas);
+    const timeWatch = new MutationObserver(draw);
+    timeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-time"] });
     return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
+      resize.disconnect();
+      timeWatch.disconnect();
     };
-  }, [isAmbientOn]);
+  }, []);
 
   return <canvas ref={canvasRef} className="water-canvas" aria-hidden="true" />;
 }
