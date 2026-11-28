@@ -1,8 +1,7 @@
 "use client";
 
-import { motion, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { magnetPull } from "@/lib/pointer";
 import { getScene } from "@/lib/scenes";
 import { timeFromDataset } from "@/lib/time-of-day";
 import { useMotionPrefs } from "@/components/motion/MotionPrefs";
@@ -10,45 +9,20 @@ import { usePanel } from "@/components/panels/PanelContext";
 import { usePointer } from "@/components/pointer/PointerProvider";
 import { SparkleCanvas, type SparkleCanvasHandle } from "./SparkleCanvas";
 
-/** star: the resting cursor. link: the ring snaps to a button or link. object: the ring opens around a clickable object, with its name. */
-type CursorMode = "star" | "link" | "object";
-
-const OBJECT_RING = 108;
-const LINK_PADDING = 14;
-const LINK_MAX = 150;
-const MAGNET = 0.25;
-const RING_SPRING = { stiffness: 380, damping: 30, mass: 0.6 } as const;
-const SIZE_SPRING = { stiffness: 320, damping: 26 } as const;
-
-type Target = Readonly<{ mode: CursorMode; el: HTMLElement | null; label: string }>;
-
-function readTarget(target: EventTarget | null): Target {
-  const el = target instanceof Element ? target.closest<HTMLElement>("[data-cursor], a[href], button, [role='button']") : null;
-  if (!el) return { mode: "star", el: null, label: "" };
-  if (el.dataset.cursor === "object") return { mode: "object", el, label: el.dataset.cursorLabel ?? "" };
-  return { mode: "link", el, label: "" };
-}
-
 const palette = () => getScene(timeFromDataset(document.documentElement.dataset.time)).sparkle;
 
 /**
- * A small glowing star in the time of day's colors, trailing tiny sparkles. Over a clickable object it opens
- * into a ring with the object's name; over buttons and links the ring snaps to them; a click throws a small
- * burst. Mouse and trackpad only. With reduced motion the star and ring stay, without the trail and burst.
+ * A small glowing star in the time of day's colors, trailing tiny sparkles. It looks the same everywhere:
+ * clickable objects show their own glow and label instead. A click throws a small burst. Mouse and trackpad
+ * only. With reduced motion the star stays, without the trail and burst.
  */
 export function Cursor() {
   const { isFinePointer, x, y } = usePointer();
   const { isMotionOn } = useMotionPrefs();
   const { open } = usePanel();
 
-  const ringX = useSpring(0, RING_SPRING);
-  const ringY = useSpring(0, RING_SPRING);
-  const size = useSpring(0, SIZE_SPRING);
-  const [mode, setMode] = useState<CursorMode>("star");
-  const [label, setLabel] = useState("");
   const [isPressed, setIsPressed] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const modeRef = useRef<CursorMode>("star");
   const sparkles = useRef<SparkleCanvasHandle>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   // read in the pointer handlers, so toggling motion doesn't tear the cursor down and hide it
@@ -80,26 +54,7 @@ export function Cursor() {
     const onMove = (e: PointerEvent) => {
       if (!isMouse(e)) return;
       setIsVisible(true);
-      const target = readTarget(e.target);
-      if (target.mode !== modeRef.current) {
-        modeRef.current = target.mode;
-        setMode(target.mode);
-      }
-      if (target.mode === "object") setLabel(target.label);
-      const point = { x: e.clientX, y: e.clientY };
-      if (isMotionOnRef.current) sparkles.current?.trail(point, palette());
-      if (target.mode === "link" && target.el) {
-        const r = target.el.getBoundingClientRect();
-        const centre = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        const pull = magnetPull(point, centre, MAGNET);
-        ringX.set(centre.x + pull.x);
-        ringY.set(centre.y + pull.y);
-        size.set(Math.min(Math.max(r.width, r.height) + LINK_PADDING, LINK_MAX));
-        return;
-      }
-      ringX.set(point.x);
-      ringY.set(point.y);
-      size.set(target.mode === "object" ? OBJECT_RING : 0);
+      if (isMotionOnRef.current) sparkles.current?.trail({ x: e.clientX, y: e.clientY }, palette());
     };
     const onDown = (e: PointerEvent) => {
       if (!isMouse(e)) return;
@@ -124,16 +79,13 @@ export function Cursor() {
       setIsVisible(false);
       setIsPressed(false);
     };
-  }, [isFinePointer, ringX, ringY, size]);
+  }, [isFinePointer]);
 
   if (!isFinePointer) return null;
 
   return (
-    <div ref={layerRef} popover="manual" className="cursor-layer" aria-hidden="true" data-visible={isVisible} data-mode={mode}>
+    <div ref={layerRef} popover="manual" className="cursor-layer" aria-hidden="true" data-visible={isVisible}>
       <SparkleCanvas ref={sparkles} />
-      <motion.div className="cursor-ring" style={{ x: ringX, y: ringY, width: size, height: size }}>
-        <span className="cursor-label">{label}</span>
-      </motion.div>
       <motion.div className="cursor-star" style={{ x, y }} animate={{ scale: isPressed ? 0.7 : 1 }} transition={{ type: "spring", stiffness: 600, damping: 24 }}>
         <svg viewBox="0 0 20 20" width="18" height="18">
           <path className="cursor-star-shape anim" d="M10 0.5 C10.9 7 13 9.1 19.5 10 C13 10.9 10.9 13 10 19.5 C9.1 13 7 10.9 0.5 10 C7 9.1 9.1 7 10 0.5 Z" />

@@ -3,7 +3,7 @@
 import { NAV_ORDER, hotspotForSection } from "@/lib/hotspots";
 import { usePanel } from "@/components/panels/PanelContext";
 
-/** The same four sections as the objects in the room, for people who would rather not explore. */
+/** The desk and shelf sections, for people who would rather not explore. Interests lives on the wall only. */
 export function SectionNav() {
   const { open, openSection } = usePanel();
   return (

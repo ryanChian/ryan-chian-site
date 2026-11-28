@@ -52,7 +52,7 @@ function CloudLayer({ cloud }: Readonly<{ cloud: DriftCloud }>) {
   const { x, y } = usePointerParallax(cloud.depth);
   return (
     <motion.div className="sky-cloud" style={{ "--lane": cloud.top, "--lane-phone": cloud.phoneTop, x, y } as React.ComponentProps<typeof motion.div>["style"]}>
-      <div className="sky-cloud-drift anim" style={{ animationDuration: `${cloud.duration}s`, animationDelay: `${cloud.delay}s` }}>
+      <div className="sky-cloud-drift ambient" style={{ animationDuration: `${cloud.duration}s`, animationDelay: `${cloud.delay}s` }}>
         <Cloud shape={cloud.shape} style={{ width: cloud.width, opacity: cloud.opacity }} />
       </div>
     </motion.div>

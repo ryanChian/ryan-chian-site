@@ -13,8 +13,6 @@ export type Hotspot = Readonly<{
   object: string;
   /** Section name shown after it. */
   title: string;
-  /** Eyebrow on the panel this object opens. Empty for none. */
-  eyebrow: string;
   /** For Interests: the entry the panel scrolls to. */
   item?: InterestId;
   /** Clickable zone in foreground pixels. Zones never overlap (see the unit tests). */
@@ -28,16 +26,16 @@ export type Hotspot = Readonly<{
  * phone. The jersey's zone ends above the golf bag's.
  */
 export const HOTSPOTS: readonly Hotspot[] = Object.freeze([
-  Object.freeze({ id: "jersey", section: "interests", object: "Jersey", title: "Interests", eyebrow: "On the wall", item: "basketball", box: Object.freeze({ left: 10, top: 84, width: 120, height: 362 }), labelSide: "below" }),
-  Object.freeze({ id: "golf", section: "interests", object: "Golf clubs", title: "Interests", eyebrow: "On the wall", item: "golf", box: Object.freeze({ left: 50, top: 470, width: 132, height: 346 }), labelSide: "below" }),
-  Object.freeze({ id: "books", section: "writing", object: "Books", title: "Writing", eyebrow: "From the book stack", box: Object.freeze({ left: 266, top: 738, width: 194, height: 80 }), labelSide: "above" }),
-  Object.freeze({ id: "laptop", section: "projects", object: "Laptop", title: "Projects", eyebrow: "On the laptop", box: Object.freeze({ left: 1344, top: 652, width: 198, height: 126 }), labelSide: "above" }),
-  Object.freeze({ id: "matcha", section: "about", object: "Matcha", title: "About", eyebrow: "", box: Object.freeze({ left: 1544, top: 656, width: 62, height: 106 }), labelSide: "above" }),
-  Object.freeze({ id: "phone", section: "contact", object: "Phone", title: "Contact", eyebrow: "On the phone", box: Object.freeze({ left: 1568, top: 764, width: 84, height: 49 }), labelSide: "below" }),
+  Object.freeze({ id: "jersey", section: "interests", object: "Jersey", title: "Interests", item: "basketball", box: Object.freeze({ left: 10, top: 84, width: 120, height: 362 }), labelSide: "below" }),
+  Object.freeze({ id: "golf", section: "interests", object: "Golf clubs", title: "Interests", item: "golf", box: Object.freeze({ left: 50, top: 470, width: 132, height: 346 }), labelSide: "below" }),
+  Object.freeze({ id: "books", section: "writing", object: "Books", title: "Writing", box: Object.freeze({ left: 266, top: 738, width: 194, height: 80 }), labelSide: "above" }),
+  Object.freeze({ id: "laptop", section: "projects", object: "Laptop", title: "Projects", box: Object.freeze({ left: 1344, top: 652, width: 198, height: 126 }), labelSide: "above" }),
+  Object.freeze({ id: "matcha", section: "about", object: "Matcha", title: "About", box: Object.freeze({ left: 1544, top: 656, width: 62, height: 106 }), labelSide: "above" }),
+  Object.freeze({ id: "phone", section: "contact", object: "Phone", title: "Contact", box: Object.freeze({ left: 1568, top: 764, width: 84, height: 49 }), labelSide: "below" }),
 ] satisfies Hotspot[]);
 
-/** Order of the section links in the nav. */
-export const NAV_ORDER: readonly SectionId[] = Object.freeze(["projects", "writing", "interests", "about", "contact"]);
+/** Order of the section links in the nav. Interests is left out: the jersey and golf clubs open it. */
+export const NAV_ORDER: readonly SectionId[] = Object.freeze(["projects", "writing", "about", "contact"]);
 
 export function getHotspot(id: HotspotId): Hotspot {
   const found = HOTSPOTS.find((h) => h.id === id);

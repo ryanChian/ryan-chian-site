@@ -262,6 +262,34 @@ html[data-time="night"] .skyline-lights {
   }
 }
 
+/* Clouds drifting across the window, over the painted sky. The window frame in front hides their entry and exit. */
+.window-clouds {
+  position: absolute;
+  inset: 0 0 33% 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.window-cloud {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.window-cloud-drift {
+  animation: window-cloud-drift linear infinite;
+}
+.window-cloud-drift svg {
+  display: block;
+  height: auto;
+}
+@keyframes window-cloud-drift {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(calc(var(--sw) + 20%));
+  }
+}
+
 .water-box {
   position: absolute;
   left: -5%;

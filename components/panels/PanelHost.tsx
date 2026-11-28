@@ -91,7 +91,7 @@ export function PanelHost() {
                 exit={{ opacity: 0, y: 18, transition: { duration: 0.25 } }}
                 transition={{ duration: 0.6, ease: EASE, delay: PANEL_DELAY_S }}
               >
-                <PanelFrame eyebrow={hotspot.eyebrow} title={hotspot.title} onBack={close}>
+                <PanelFrame title={hotspot.title} onBack={close}>
                   <Body />
                 </PanelFrame>
               </motion.article>

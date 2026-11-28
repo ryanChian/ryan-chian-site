@@ -80,12 +80,25 @@ test.describe("interests and hint", () => {
     await expect.poll(() => dialog.locator("#interest-golf").evaluate((el) => el.getBoundingClientRect().top < window.innerHeight)).toBe(true);
   });
 
-  test("About has no eyebrow", async ({ page }) => {
+  test("panels show only the big title, with no eyebrow above it", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "About" }).click();
-    const dialog = page.getByRole("dialog", { name: "About" });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator(".panel-eyebrow")).toHaveCount(0);
+    for (const name of ["Projects", "About"]) {
+      await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name }).click();
+      const dialog = page.getByRole("dialog", { name });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator(".panel-eyebrow")).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+  });
+
+  test("the hint is large and sits on a soft backdrop", async ({ page }) => {
+    await page.goto("/");
+    const hint = page.locator(".room-hint");
+    await expect(hint).toBeVisible();
+    const style = await hint.evaluate((el) => ({ size: parseFloat(getComputedStyle(el).fontSize), bg: getComputedStyle(el).backgroundColor }));
+    expect(style.size).toBeGreaterThanOrEqual(17);
+    expect(style.bg).not.toBe("rgba(0, 0, 0, 0)");
   });
 
   test("the hint stays up, and steps away while a panel is open", async ({ page }) => {
@@ -112,7 +125,7 @@ test.describe("panels", () => {
     await laptop.click();
     const dialog = page.getByRole("dialog", { name: "Projects" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("On the laptop")).toBeVisible();
+    await expect(dialog.getByRole("heading", { level: 2, name: "Projects" })).toBeVisible();
     await expect(dialog.getByRole("heading", { level: 3 }).first()).toBeVisible();
     await expect.poll(() => page.locator(".scene").evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
     await page.keyboard.press("Escape");
@@ -132,7 +145,7 @@ test.describe("panels", () => {
   test("the nav opens each section", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Sections" });
-    await expect(nav.getByRole("button")).toHaveText(["Projects", "Writing", "Interests", "About", "Contact"]);
+    await expect(nav.getByRole("button")).toHaveText(["Projects", "Writing", "About", "Contact"]);
     for (const name of ["Writing", "About"]) {
       await nav.getByRole("button", { name }).click();
       const dialog = page.getByRole("dialog", { name });

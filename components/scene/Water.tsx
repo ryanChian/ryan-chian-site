@@ -30,7 +30,7 @@ function drawSwell(ctx: Ctx, t: number, w: number, h: number, scene: Scene, weig
   const SAMPLES = 48;
   ctx.strokeStyle = scene.ripple;
   for (const depth of SWELL_DEPTHS) {
-    ctx.globalAlpha = weight * (0.07 + depth * 0.13);
+    ctx.globalAlpha = weight * (0.12 + depth * 0.18);
     ctx.lineWidth = 0.8 + depth * 1.4;
     ctx.beginPath();
     for (let k = 0; k <= SAMPLES; k++) {
@@ -46,7 +46,7 @@ function drawSwell(ctx: Ctx, t: number, w: number, h: number, scene: Scene, weig
 function drawOpen(ctx: Ctx, s: Stroke, t: number, w: number, h: number, scene: Scene, weight: number) {
   const f = strokeAt(s, t);
   const depth = s.depth;
-  ctx.globalAlpha = weight * f.alpha * (0.16 + 0.4 * depth);
+  ctx.globalAlpha = weight * f.alpha * (0.26 + 0.45 * depth);
   ctx.fillStyle = scene.ripple;
   const len = s.length * w * (0.35 + depth * 1.5) * f.stretch;
   dash(ctx, f.x * w, depth * h + f.lift * (0.6 + depth * 2.6), len, 0.8 + depth * 2);
@@ -96,7 +96,7 @@ function drawScene(ctx: Ctx, scene: Scene, weight: number, t: number, w: number,
  */
 export function Water() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { isMotionOn } = useMotionPrefs();
+  const { isAmbientOn } = useMotionPrefs();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -124,13 +124,13 @@ export function Water() {
       canvas.height = Math.round(r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // resizing clears the canvas; with motion off nothing else would repaint it
-      if (!isMotionOn) still();
+      if (!isAmbientOn) still();
     };
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
 
-    if (!isMotionOn) {
+    if (!isAmbientOn) {
       const watch = new MutationObserver(still);
       watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-time"] });
       return () => {
@@ -153,7 +153,7 @@ export function Water() {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [isMotionOn]);
+  }, [isAmbientOn]);
 
   return <canvas ref={canvasRef} className="water-canvas" aria-hidden="true" />;
 }

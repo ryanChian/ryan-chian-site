@@ -128,7 +128,7 @@ test.describe("custom cursor", () => {
     await expect(page.locator(".cursor-layer")).toHaveAttribute("data-visible", "true");
   });
 
-  test("opens into a ring with the object's name over a clickable object", async ({ page, isMobile }) => {
+  test("stays a star over clickable objects, with no ring or circle", async ({ page, isMobile }) => {
     test.skip(isMobile, "no custom cursor on touch");
     await page.addInitScript(() => sessionStorage.setItem("rc-hinted", "1"));
     await page.goto("/");
@@ -137,8 +137,9 @@ test.describe("custom cursor", () => {
     await page.mouse.move(box.x - 60, box.y - 60);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
     const layer = page.locator(".cursor-layer");
-    await expect(layer).toHaveAttribute("data-mode", "object");
-    await expect(layer.locator(".cursor-label")).toHaveText("Laptop");
+    await expect(layer).toHaveAttribute("data-visible", "true");
+    await expect(layer.locator(".cursor-ring")).toHaveCount(0);
+    await expect.poll(() => layer.locator(".cursor-star").evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
   });
 
   test("hides the system cursor everywhere on desktop", async ({ page, isMobile }) => {
@@ -149,30 +150,28 @@ test.describe("custom cursor", () => {
       await expect.poll(() => page.locator(sel).first().evaluate((el) => getComputedStyle(el).cursor)).toBe("none");
     }
   });
-
-  test("snaps to buttons", async ({ page, isMobile }) => {
-    test.skip(isMobile, "no custom cursor on touch");
-    await page.goto("/");
-    await expect(html(page)).toHaveAttribute("data-motion", "on");
-    const box = await page.getByRole("button", { name: "Auto" }).boundingBox();
-    if (!box) throw new Error("toggle not laid out");
-    await page.mouse.move(box.x - 40, box.y + 80);
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
-    await expect(page.locator(".cursor-layer")).toHaveAttribute("data-mode", "link");
-  });
 });
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("renders calmly: no pause control, lights already on at night, custom cursor kept on desktop", async ({ page, isMobile }) => {
+  test("renders calmly: pause control kept for the ambient drift, lights already on at night, custom cursor kept on desktop", async ({ page, isMobile }) => {
     await page.clock.install({ time: new Date(2026, 5, 1, 22, 0) });
     await page.goto("/");
     await expect(html(page)).toHaveAttribute("data-motion", "off");
-    await expect(page.getByRole("button", { name: /pause motion/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /pause motion/i })).toHaveCount(1);
     if (isMobile) await expect(html(page)).not.toHaveClass(/has-custom-cursor/);
     else await expect(html(page)).toHaveClass(/has-custom-cursor/);
     await expect.poll(() => opacityOf(page, ".skyline-lights")).toBe(1);
     await expect.poll(() => page.locator(".fg-plant-img").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  });
+
+  test("keeps the slow clouds drifting through the window; Pause stops them", async ({ page }) => {
+    await page.goto("/");
+    const cloud = page.locator(".window-cloud-drift").first();
+    await expect.poll(() => cloud.evaluate((el) => getComputedStyle(el).animationName)).toBe("window-cloud-drift");
+    await expect.poll(() => cloud.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("running");
+    await page.getByRole("button", { name: "Pause motion" }).click();
+    await expect.poll(() => cloud.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("paused");
   });
 });

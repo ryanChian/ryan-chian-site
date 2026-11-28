@@ -8,6 +8,25 @@ describe("content", () => {
       expect(p.tags.length).toBeGreaterThan(0);
     }
   });
+  test("lists AlphaWave, Bloop and Folio in that order, numbered in the meta line", () => {
+    expect(PROJECTS.map((p) => p.title)).toEqual(["AlphaWave", "Bloop", "Folio"]);
+    PROJECTS.forEach((p, i) => expect(p.meta).toMatch(new RegExp(`^0${i + 1} · .+ · 2026$`)));
+  });
+  test("every project links somewhere, and every link is a safe https URL", () => {
+    for (const p of PROJECTS) {
+      expect(p.links.length).toBeGreaterThan(0);
+      for (const l of p.links) expect(safeHref(l.href)).toBe(l.href);
+    }
+  });
+  test("every project shows either an image with alt text or a GitHub card", () => {
+    for (const p of PROJECTS) {
+      if (p.visual.kind === "image") expect(p.visual.alt.trim()).not.toBe("");
+      else expect(p.visual.repo).toMatch(/^[\w-]+\/[\w.-]+$/);
+    }
+  });
+  test("AlphaWave shows the GitHub card for its repo", () => {
+    expect(PROJECTS[0].visual).toEqual({ kind: "github", repo: "ryanChian/AlphaWave", href: "https://github.com/ryanChian/AlphaWave" });
+  });
   test("post ids are unique, since the shelf links to them", () => {
     expect(new Set(POSTS.map((p) => p.id)).size).toBe(POSTS.length);
   });

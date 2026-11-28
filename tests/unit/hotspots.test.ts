@@ -26,9 +26,8 @@ describe("hotspots", () => {
     expect(HOTSPOTS.map((h) => `${h.object} · ${h.title}`)).toContain("Golf clubs · Interests");
     expect(HOTSPOTS.map((h) => `${h.object} · ${h.title}`)).toContain("Jersey · Interests");
   });
-  test("About has no eyebrow; the other panels keep theirs", () => {
-    expect(hotspotForSection("about").eyebrow).toBe("");
-    expect(hotspotForSection("projects").eyebrow).toBe("On the laptop");
+  test("no panel carries an eyebrow line any more", () => {
+    for (const h of HOTSPOTS) expect(h).not.toHaveProperty("eyebrow");
   });
   test("sit inside the painting", () => {
     for (const h of HOTSPOTS) {
@@ -156,8 +155,8 @@ describe("hotspotForSection", () => {
 });
 
 describe("NAV_ORDER", () => {
-  test("lists every section once, projects first", () => {
-    expect(NAV_ORDER).toEqual(["projects", "writing", "interests", "about", "contact"]);
-    expect([...NAV_ORDER].sort()).toEqual([...new Set(HOTSPOTS.map((h) => h.section))].sort());
+  test("leaves Interests out of the nav; the jersey and golf clubs still open it", () => {
+    expect(NAV_ORDER).toEqual(["projects", "writing", "about", "contact"]);
+    expect(HOTSPOTS.filter((h) => h.section === "interests").map((h) => h.id)).toEqual(["jersey", "golf"]);
   });
 });

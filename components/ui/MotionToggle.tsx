@@ -2,10 +2,9 @@
 
 import { useMotionPrefs } from "@/components/motion/MotionPrefs";
 
-/** Lets visitors stop the constant motion (WCAG 2.2.2). Hidden when the system already reduces motion. */
+/** Lets visitors stop the constant motion (WCAG 2.2.2). Kept under a system reduce setting, which still shows the slow ambient drift. */
 export function MotionToggle() {
-  const { isPaused, isSystemReduced, togglePaused } = useMotionPrefs();
-  if (isSystemReduced) return null;
+  const { isPaused, togglePaused } = useMotionPrefs();
   return (
     <button type="button" className="time-btn" data-cursor="link" aria-label="Pause motion" title={isPaused ? "Play motion" : "Pause motion"} aria-pressed={isPaused} onClick={togglePaused}>
       <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">

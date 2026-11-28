@@ -103,6 +103,11 @@ html[data-motion="off"] .anim {
   animation-play-state: paused !important;
 }
 
+/* the slow cloud drift and water shimmer: kept under a system reduce setting, stopped only by Pause */
+html[data-ambient="off"] .ambient {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     --fade-time: 0.01s;
