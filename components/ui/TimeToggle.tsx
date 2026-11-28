@@ -22,25 +22,21 @@ const ICONS: Readonly<Record<TimeId, React.ReactNode>> = {
   night: <path d="M12.8 11.6A5 5 0 0 1 7 4.2a5 5 0 1 0 5.8 7.4Z" />,
 };
 
-/** Night is selected to start. The icons pick a time of day for this visit; Auto follows the visitor's clock. */
+/** Sunrise, sunset or night for this visit. Night is selected to start. */
 export function TimeToggle() {
-  const { time, mode, setMode } = useTime();
+  const { time, setTime } = useTime();
   return (
     <div className="time-toggle" role="group" aria-label="Time of day">
-      <button type="button" className="time-btn time-btn--auto" data-cursor="link" aria-pressed={mode === "auto"} title="Match your local time" onClick={() => setMode("auto")}>
-        Auto
-      </button>
       {SCENES.map((s) => (
         <button
           key={s.id}
           type="button"
           className="time-btn"
           data-cursor="link"
-          data-current={time === s.id}
-          aria-pressed={mode === s.id}
+          aria-pressed={time === s.id}
           aria-label={s.label}
           title={s.label}
-          onClick={() => setMode(s.id)}
+          onClick={() => setTime(s.id)}
         >
           <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {ICONS[s.id]}

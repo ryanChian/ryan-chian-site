@@ -53,7 +53,7 @@ describe("content", () => {
       "Currently training for a 10K.",
       "Favorite books: *Shoe Dog* by Phil Knight, *Outliers* by Malcolm Gladwell, *Never Finished* by David Goggins.",
       "Applications in Biotech, Fintech, and Healthcare.",
-      '"Risk more than others think is safe. Dream more than others think is possible."',
+      '"Risk more than others think is safe. Dream more than others think is possible." (Howard Schultz)',
     ]);
     expect(INTERESTS[0].id).toBe("basketball");
     expect(INTERESTS[1].id).toBe("golf");

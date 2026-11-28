@@ -135,7 +135,7 @@ export const INTERESTS: readonly Interest[] = Object.freeze([
     summary: "Favorite books: *Shoe Dog* by Phil Knight, *Outliers* by Malcolm Gladwell, *Never Finished* by David Goggins.",
   },
   { id: "ai", title: "AI", summary: "Applications in Biotech, Fintech, and Healthcare." },
-  { id: "startups", title: "Entrepreneurship & Startups", summary: '"Risk more than others think is safe. Dream more than others think is possible."' },
+  { id: "startups", title: "Entrepreneurship & Startups", summary: '"Risk more than others think is safe. Dream more than others think is possible." (Howard Schultz)' },
 ]);
 
 export type TextPart = Readonly<{ text: string; isItalic: boolean }>;

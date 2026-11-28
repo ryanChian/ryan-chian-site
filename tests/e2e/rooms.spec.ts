@@ -182,6 +182,12 @@ test.describe("panels", () => {
     await expect(dialog.locator(".interest-summary")).toHaveCount(6);
     await expect(dialog.locator("#interest-reading em")).toHaveText(["Shoe Dog", "Outliers", "Never Finished"]);
     expect(parseFloat(await dialog.locator(".interest-title").first().evaluate((el) => getComputedStyle(el).fontSize))).toBeLessThanOrEqual(30);
+    const book = dialog.locator("#interest-reading em").first();
+    const line = dialog.locator("#interest-reading .interest-summary");
+    expect(await book.evaluate((el) => getComputedStyle(el).fontWeight)).toMatch(/^(6|7|8|9)00$/);
+    expect(await book.evaluate((el) => getComputedStyle(el).fontStyle)).toBe("italic");
+    expect(await book.evaluate((el) => getComputedStyle(el).color)).toBe(await line.evaluate((el) => getComputedStyle(el).color));
+    expect(await line.evaluate((el) => getComputedStyle(el).maxWidth)).toBe("none");
     const sizes = await dialog.locator(".interest-title").evaluateAll((els) => els.map((el) => getComputedStyle(el).fontSize));
     expect(new Set(sizes).size).toBe(1);
     expect(await dialog.locator(".interest-summary").first().evaluate((el) => getComputedStyle(el).fontStyle)).toBe("italic");

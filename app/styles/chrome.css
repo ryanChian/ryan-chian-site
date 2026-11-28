@@ -108,11 +108,6 @@
   color: var(--night-ink);
   background: var(--cream);
 }
-/* In auto, the painting the clock picked gets a small dot under its icon. */
-.time-btn[data-current="true"][aria-pressed="false"] {
-  color: var(--cream);
-  background-image: radial-gradient(circle at 50% 88%, var(--sparkle-0) 2px, transparent 2.5px);
-}
 
 /* The panel has its own way back; the nav steps aside so it doesn't show through. */
 .site-header,

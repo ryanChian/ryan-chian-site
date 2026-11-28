@@ -518,17 +518,18 @@ a.spine:hover {
 }
 .interest-summary {
   margin: 4px 0 0;
-  max-width: 60ch;
+  max-width: none;
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(1rem, 1.4vw, 1.1rem);
   line-height: 1.45;
   color: var(--panel-faint);
 }
-/* book titles: italic like the line, but brighter so they stand out */
+/* book titles: italic and bold, in the line's own muted color */
 .interest-summary em {
   font-style: italic;
-  color: var(--panel-ink);
+  font-weight: 700;
+  color: inherit;
 }
 .interest[data-current="true"] .interest-title {
   color: var(--sparkle-0);

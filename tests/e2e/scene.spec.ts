@@ -33,7 +33,7 @@ test.describe("scene", () => {
   test("paints the skyline behind the balcony", async ({ page, isMobile }) => {
     await page.goto("/");
     // on phones the extended roof sits above the screen, so the browser rightly leaves it lazy
-    for (const src of isMobile ? ["/scene/foreground.webp"] : ["/scene/foreground.webp", "/scene/roof.webp"]) {
+    for (const src of isMobile ? ["/scene/foreground-clean.webp"] : ["/scene/foreground-clean.webp", "/scene/roof.webp"]) {
       const img = page.locator(`img[src="${src}"]`);
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
     }
@@ -52,19 +52,19 @@ test.describe("time of day", () => {
     await expect(page.getByRole("button", { name: "Night" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("the toggle switches the painting, survives a reload, and Auto follows the clock", async ({ page }) => {
-    await page.clock.install({ time: new Date(2026, 5, 1, 8, 15) });
+  test("the toggle offers only sunrise, sunset and night, and a choice survives a reload", async ({ page }) => {
     await page.goto("/");
-    const sunset = page.getByRole("button", { name: "Sunset" });
+    const group = page.getByRole("group", { name: "Time of day" });
+    await expect(group.getByRole("button")).toHaveCount(3);
+    await expect(group.getByRole("button", { name: "Auto" })).toHaveCount(0);
+    const sunset = group.getByRole("button", { name: "Sunset" });
     await sunset.click();
     await expect(html(page)).toHaveAttribute("data-time", "sunset");
     await expect(sunset).toHaveAttribute("aria-pressed", "true");
     await page.reload();
     await expect(html(page)).toHaveAttribute("data-time", "sunset");
-    await page.getByRole("button", { name: "Auto" }).click();
-    await expect(html(page)).toHaveAttribute("data-time", "sunrise");
-    await page.reload();
-    await expect(html(page)).toHaveAttribute("data-time", "sunrise");
+    await group.getByRole("button", { name: "Night" }).click();
+    await expect(html(page)).toHaveAttribute("data-time", "night");
   });
 
   test("night stars twinkle, each on its own timing", async ({ page }) => {

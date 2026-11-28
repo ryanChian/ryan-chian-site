@@ -335,7 +335,7 @@ html[data-time="night"] .skyline-lights {
   background: var(--tint);
   opacity: var(--tint-strength);
   mix-blend-mode: soft-light;
-  mask-image: url("/scene/foreground.webp"), url("/scene/plant.webp");
+  mask-image: url("/scene/foreground-clean.webp"), url("/scene/plant-clean.webp");
   mask-size:
     100% 100%,
     var(--plant-size);

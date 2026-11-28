@@ -8,9 +8,16 @@ const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["nor
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
 const sans = Figtree({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans", display: "swap" });
 
+const SITE_URL = "https://ryan-chian-site.vercel.app";
+const DESCRIPTION = "Ryan Chian, AI for Business at USC Marshall & Viterbi, Class of 2030.";
+
+// app/icon.png, app/apple-icon.png, app/favicon.ico and app/opengraph-image.png are picked up by file name
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Ryan Chian",
-  description: "Ryan Chian, Artificial Intelligence for Business at USC Marshall and Viterbi.",
+  description: DESCRIPTION,
+  openGraph: { type: "website", url: "/", siteName: "Ryan Chian", title: "Ryan Chian", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "Ryan Chian", description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {

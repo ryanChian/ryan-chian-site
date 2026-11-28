@@ -13,9 +13,9 @@ export function Foreground() {
   return (
     <>
       <Image className="fg-roof graded" src="/scene/roof.webp" alt="" width={FOREGROUND.width} height={ROOF_EXTENSION_HEIGHT} unoptimized draggable={false} style={{ top: `-${roofHeight}`, height: roofHeight }} />
-      <Image className="fg-img graded" src="/scene/foreground.webp" alt="" width={FOREGROUND.width} height={FOREGROUND.height} priority unoptimized draggable={false} />
+      <Image className="fg-img graded" src="/scene/foreground-clean.webp" alt="" width={FOREGROUND.width} height={FOREGROUND.height} priority unoptimized draggable={false} />
       <div className="fg-plant" style={plantBox}>
-        <Image className="fg-plant-img graded anim" src="/scene/plant.webp" alt="" width={PLANT.width} height={PLANT.height} unoptimized draggable={false} />
+        <Image className="fg-plant-img graded anim" src="/scene/plant-clean.webp" alt="" width={PLANT.width} height={PLANT.height} unoptimized draggable={false} />
       </div>
       <div className="fg-tint" style={{ "--plant-size": `${plantBox.width} ${plantBox.height}`, "--plant-pos": plantMask } as React.CSSProperties} />
       <div className="lamp" style={bulb}>

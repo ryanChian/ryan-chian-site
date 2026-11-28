@@ -87,7 +87,7 @@ export const SCENES: readonly Scene[] = Object.freeze([
   Object.freeze({
     id: "night",
     label: "Night",
-    src: "/scene/night.webp",
+    src: "/scene/night-clean.webp",
     width: 2102,
     height: 380,
     horizon: 336 / 380,
